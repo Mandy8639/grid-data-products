@@ -1,0 +1,830 @@
+{
+ "generated_from": "real pipeline run (clean batch, defect batch, approved remediation)",
+ "kpis": {
+  "meters": 216,
+  "feeders": 9,
+  "clean_readings": 5184,
+  "defect_source_rows": 5207,
+  "quarantined": 39,
+  "products": 3
+ },
+ "runs": [
+  {
+   "run_id": "run-001",
+   "batch": "batch_clean",
+   "batch_day": "2026-11-30",
+   "bronze_rows": {
+    "grid_hierarchy": 216,
+    "meter_readings": 5184,
+    "outage_events": 18
+   },
+   "silver_rows": {
+    "meter_readings": 5184,
+    "quarantined": 0
+   },
+   "quarantine_histogram": {},
+   "gate_reports": {
+    "grid_hierarchy": {
+     "product": "grid_hierarchy",
+     "passed": true,
+     "gates": [
+      {
+       "type": "row_count",
+       "gate": {
+        "min_rows": 9,
+        "type": "row_count"
+       },
+       "passed": true,
+       "detail": "9 rows >= 9",
+       "metrics": {
+        "rows": 9
+       }
+      },
+      {
+       "type": "uniqueness",
+       "gate": {
+        "columns": [
+         "feeder_id"
+        ],
+        "type": "uniqueness"
+       },
+       "passed": true,
+       "detail": "0 duplicate keys on ['feeder_id']",
+       "metrics": {
+        "duplicates": 0
+       }
+      }
+     ]
+    },
+    "feeder_load": {
+     "product": "feeder_load",
+     "passed": true,
+     "gates": [
+      {
+       "type": "row_count",
+       "gate": {
+        "min_rows": 200,
+        "type": "row_count"
+       },
+       "passed": true,
+       "detail": "216 rows >= 200",
+       "metrics": {
+        "rows": 216
+       }
+      },
+      {
+       "type": "uniqueness",
+       "gate": {
+        "columns": [
+         "feeder_id",
+         "hour"
+        ],
+        "type": "uniqueness"
+       },
+       "passed": true,
+       "detail": "0 duplicate keys on ['feeder_id', 'hour']",
+       "metrics": {
+        "duplicates": 0
+       }
+      },
+      {
+       "type": "completeness",
+       "gate": {
+        "column": "total_kwh",
+        "min_rate": 0.99,
+        "type": "completeness"
+       },
+       "passed": true,
+       "detail": "total_kwh completeness 1.0000 >= 0.99",
+       "metrics": {
+        "rate": 1.0
+       }
+      },
+      {
+       "type": "range",
+       "gate": {
+        "column": "total_kwh",
+        "min": 0,
+        "type": "range"
+       },
+       "passed": true,
+       "detail": "0 rows below min 0 on total_kwh",
+       "metrics": {
+        "violations": 0
+       }
+      },
+      {
+       "type": "quarantine_rate",
+       "gate": {
+        "max_rate": 0.005,
+        "type": "quarantine_rate"
+       },
+       "passed": true,
+       "detail": "quarantine rate 0.0000 <= 0.005",
+       "metrics": {
+        "rate": 0.0,
+        "quarantined": 0,
+        "source_rows": 5184
+       }
+      }
+     ]
+    },
+    "outage_reliability": {
+     "product": "outage_reliability",
+     "passed": true,
+     "gates": [
+      {
+       "type": "row_count",
+       "gate": {
+        "min_rows": 9,
+        "type": "row_count"
+       },
+       "passed": true,
+       "detail": "9 rows >= 9",
+       "metrics": {
+        "rows": 9
+       }
+      },
+      {
+       "type": "uniqueness",
+       "gate": {
+        "columns": [
+         "feeder_id"
+        ],
+        "type": "uniqueness"
+       },
+       "passed": true,
+       "detail": "0 duplicate keys on ['feeder_id']",
+       "metrics": {
+        "duplicates": 0
+       }
+      },
+      {
+       "type": "range",
+       "gate": {
+        "column": "customer_minutes_interrupted",
+        "min": 0,
+        "type": "range"
+       },
+       "passed": true,
+       "detail": "0 rows below min 0 on customer_minutes_interrupted",
+       "metrics": {
+        "violations": 0
+       }
+      }
+     ]
+    }
+   },
+   "published": {
+    "grid_hierarchy": 1,
+    "feeder_load": 1,
+    "outage_reliability": 1
+   },
+   "triage_opened": []
+  },
+  {
+   "run_id": "run-002",
+   "batch": "batch_defect",
+   "batch_day": "2026-12-01",
+   "bronze_rows": {
+    "grid_hierarchy": 216,
+    "meter_readings": 5207,
+    "outage_events": 18
+   },
+   "silver_rows": {
+    "meter_readings": 5168,
+    "quarantined": 39
+   },
+   "quarantine_histogram": {
+    "null_value": 9,
+    "orphan_record": 6,
+    "late_arrival": 5,
+    "range_violation": 7,
+    "duplicate": 12
+   },
+   "gate_reports": {
+    "grid_hierarchy": {
+     "product": "grid_hierarchy",
+     "passed": true,
+     "gates": [
+      {
+       "type": "row_count",
+       "gate": {
+        "min_rows": 9,
+        "type": "row_count"
+       },
+       "passed": true,
+       "detail": "9 rows >= 9",
+       "metrics": {
+        "rows": 9
+       }
+      },
+      {
+       "type": "uniqueness",
+       "gate": {
+        "columns": [
+         "feeder_id"
+        ],
+        "type": "uniqueness"
+       },
+       "passed": true,
+       "detail": "0 duplicate keys on ['feeder_id']",
+       "metrics": {
+        "duplicates": 0
+       }
+      }
+     ]
+    },
+    "feeder_load": {
+     "product": "feeder_load",
+     "passed": false,
+     "gates": [
+      {
+       "type": "row_count",
+       "gate": {
+        "min_rows": 200,
+        "type": "row_count"
+       },
+       "passed": true,
+       "detail": "216 rows >= 200",
+       "metrics": {
+        "rows": 216
+       }
+      },
+      {
+       "type": "uniqueness",
+       "gate": {
+        "columns": [
+         "feeder_id",
+         "hour"
+        ],
+        "type": "uniqueness"
+       },
+       "passed": true,
+       "detail": "0 duplicate keys on ['feeder_id', 'hour']",
+       "metrics": {
+        "duplicates": 0
+       }
+      },
+      {
+       "type": "completeness",
+       "gate": {
+        "column": "total_kwh",
+        "min_rate": 0.99,
+        "type": "completeness"
+       },
+       "passed": true,
+       "detail": "total_kwh completeness 1.0000 >= 0.99",
+       "metrics": {
+        "rate": 1.0
+       }
+      },
+      {
+       "type": "range",
+       "gate": {
+        "column": "total_kwh",
+        "min": 0,
+        "type": "range"
+       },
+       "passed": true,
+       "detail": "0 rows below min 0 on total_kwh",
+       "metrics": {
+        "violations": 0
+       }
+      },
+      {
+       "type": "quarantine_rate",
+       "gate": {
+        "max_rate": 0.005,
+        "type": "quarantine_rate"
+       },
+       "passed": false,
+       "detail": "quarantine rate 0.0075 <= 0.005",
+       "metrics": {
+        "rate": 0.0075,
+        "quarantined": 39,
+        "source_rows": 5207
+       }
+      }
+     ]
+    },
+    "outage_reliability": {
+     "product": "outage_reliability",
+     "passed": true,
+     "gates": [
+      {
+       "type": "row_count",
+       "gate": {
+        "min_rows": 9,
+        "type": "row_count"
+       },
+       "passed": true,
+       "detail": "9 rows >= 9",
+       "metrics": {
+        "rows": 9
+       }
+      },
+      {
+       "type": "uniqueness",
+       "gate": {
+        "columns": [
+         "feeder_id"
+        ],
+        "type": "uniqueness"
+       },
+       "passed": true,
+       "detail": "0 duplicate keys on ['feeder_id']",
+       "metrics": {
+        "duplicates": 0
+       }
+      },
+      {
+       "type": "range",
+       "gate": {
+        "column": "customer_minutes_interrupted",
+        "min": 0,
+        "type": "range"
+       },
+       "passed": true,
+       "detail": "0 rows below min 0 on customer_minutes_interrupted",
+       "metrics": {
+        "violations": 0
+       }
+      }
+     ]
+    }
+   },
+   "published": {
+    "grid_hierarchy": 2,
+    "outage_reliability": 2
+   },
+   "triage_opened": [
+    "triage-feeder_load-batch_defect"
+   ]
+  },
+  {
+   "run_id": "run-003",
+   "batch": "batch_defect_redelivered",
+   "batch_day": "2026-12-01",
+   "bronze_rows": {
+    "grid_hierarchy": 216,
+    "meter_readings": 5184,
+    "outage_events": 18
+   },
+   "silver_rows": {
+    "meter_readings": 5184,
+    "quarantined": 0
+   },
+   "quarantine_histogram": {},
+   "gate_reports": {
+    "grid_hierarchy": {
+     "product": "grid_hierarchy",
+     "passed": true,
+     "gates": [
+      {
+       "type": "row_count",
+       "gate": {
+        "min_rows": 9,
+        "type": "row_count"
+       },
+       "passed": true,
+       "detail": "9 rows >= 9",
+       "metrics": {
+        "rows": 9
+       }
+      },
+      {
+       "type": "uniqueness",
+       "gate": {
+        "columns": [
+         "feeder_id"
+        ],
+        "type": "uniqueness"
+       },
+       "passed": true,
+       "detail": "0 duplicate keys on ['feeder_id']",
+       "metrics": {
+        "duplicates": 0
+       }
+      }
+     ]
+    },
+    "feeder_load": {
+     "product": "feeder_load",
+     "passed": true,
+     "gates": [
+      {
+       "type": "row_count",
+       "gate": {
+        "min_rows": 200,
+        "type": "row_count"
+       },
+       "passed": true,
+       "detail": "216 rows >= 200",
+       "metrics": {
+        "rows": 216
+       }
+      },
+      {
+       "type": "uniqueness",
+       "gate": {
+        "columns": [
+         "feeder_id",
+         "hour"
+        ],
+        "type": "uniqueness"
+       },
+       "passed": true,
+       "detail": "0 duplicate keys on ['feeder_id', 'hour']",
+       "metrics": {
+        "duplicates": 0
+       }
+      },
+      {
+       "type": "completeness",
+       "gate": {
+        "column": "total_kwh",
+        "min_rate": 0.99,
+        "type": "completeness"
+       },
+       "passed": true,
+       "detail": "total_kwh completeness 1.0000 >= 0.99",
+       "metrics": {
+        "rate": 1.0
+       }
+      },
+      {
+       "type": "range",
+       "gate": {
+        "column": "total_kwh",
+        "min": 0,
+        "type": "range"
+       },
+       "passed": true,
+       "detail": "0 rows below min 0 on total_kwh",
+       "metrics": {
+        "violations": 0
+       }
+      },
+      {
+       "type": "quarantine_rate",
+       "gate": {
+        "max_rate": 0.005,
+        "type": "quarantine_rate"
+       },
+       "passed": true,
+       "detail": "quarantine rate 0.0000 <= 0.005",
+       "metrics": {
+        "rate": 0.0,
+        "quarantined": 0,
+        "source_rows": 5184
+       }
+      }
+     ]
+    },
+    "outage_reliability": {
+     "product": "outage_reliability",
+     "passed": true,
+     "gates": [
+      {
+       "type": "row_count",
+       "gate": {
+        "min_rows": 9,
+        "type": "row_count"
+       },
+       "passed": true,
+       "detail": "9 rows >= 9",
+       "metrics": {
+        "rows": 9
+       }
+      },
+      {
+       "type": "uniqueness",
+       "gate": {
+        "columns": [
+         "feeder_id"
+        ],
+        "type": "uniqueness"
+       },
+       "passed": true,
+       "detail": "0 duplicate keys on ['feeder_id']",
+       "metrics": {
+        "duplicates": 0
+       }
+      },
+      {
+       "type": "range",
+       "gate": {
+        "column": "customer_minutes_interrupted",
+        "min": 0,
+        "type": "range"
+       },
+       "passed": true,
+       "detail": "0 rows below min 0 on customer_minutes_interrupted",
+       "metrics": {
+        "violations": 0
+       }
+      }
+     ]
+    }
+   },
+   "published": {
+    "grid_hierarchy": 3,
+    "feeder_load": 3,
+    "outage_reliability": 3
+   },
+   "triage_opened": []
+  }
+ ],
+ "quarantine_histogram": {
+  "null_value": 9,
+  "orphan_record": 6,
+  "late_arrival": 5,
+  "range_violation": 7,
+  "duplicate": 12
+ },
+ "quarantine_sample": [],
+ "products": [
+  {
+   "product": "feeder_load",
+   "owner": "data-products-team",
+   "description": "Hourly aggregated metered load per feeder, built from AMI interval readings that survived silver-layer cleaning. A trusted product: at most 0.5% of a delivery may land in quarantine before the new version is held from publication.",
+   "table": {
+    "layer": "gold",
+    "name": "feeder_load"
+   },
+   "schema": {
+    "feeder_id": "string",
+    "hour": "string",
+    "total_kwh": "number"
+   },
+   "published_version": 3,
+   "status": "published",
+   "published_rows": 216,
+   "sample": [
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T00",
+     "total_kwh": 14.7193
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T01",
+     "total_kwh": 15.1046
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T02",
+     "total_kwh": 14.8053
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T03",
+     "total_kwh": 15.5039
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T04",
+     "total_kwh": 15.2376
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T05",
+     "total_kwh": 14.6212
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T06",
+     "total_kwh": 14.9264
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T07",
+     "total_kwh": 30.8612
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T08",
+     "total_kwh": 27.5269
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T09",
+     "total_kwh": 14.9653
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T10",
+     "total_kwh": 15.1328
+    },
+    {
+     "feeder_id": "SUB-01-F1",
+     "hour": "2026-12-01T11",
+     "total_kwh": 15.0522
+    }
+   ]
+  },
+  {
+   "product": "grid_hierarchy",
+   "owner": "data-products-team",
+   "description": "Integrated grid asset model: one row per feeder with its substation, transformer count and meter counts by service type. The platform's reference data product, shaped after Southern Company's published Grid Hierarchy Data Product.",
+   "table": {
+    "layer": "gold",
+    "name": "grid_hierarchy"
+   },
+   "schema": {
+    "commercial_meters": "number",
+    "feeder_id": "string",
+    "meters": "number",
+    "residential_meters": "number",
+    "substation_id": "string",
+    "transformers": "number"
+   },
+   "published_version": 3,
+   "status": "published",
+   "published_rows": 9,
+   "sample": [
+    {
+     "commercial_meters": 8,
+     "feeder_id": "SUB-01-F1",
+     "meters": 24,
+     "residential_meters": 16,
+     "substation_id": "SUB-01",
+     "transformers": 4
+    },
+    {
+     "commercial_meters": 8,
+     "feeder_id": "SUB-01-F2",
+     "meters": 24,
+     "residential_meters": 16,
+     "substation_id": "SUB-01",
+     "transformers": 4
+    },
+    {
+     "commercial_meters": 8,
+     "feeder_id": "SUB-01-F3",
+     "meters": 24,
+     "residential_meters": 16,
+     "substation_id": "SUB-01",
+     "transformers": 4
+    },
+    {
+     "commercial_meters": 8,
+     "feeder_id": "SUB-02-F1",
+     "meters": 24,
+     "residential_meters": 16,
+     "substation_id": "SUB-02",
+     "transformers": 4
+    },
+    {
+     "commercial_meters": 8,
+     "feeder_id": "SUB-02-F2",
+     "meters": 24,
+     "residential_meters": 16,
+     "substation_id": "SUB-02",
+     "transformers": 4
+    },
+    {
+     "commercial_meters": 8,
+     "feeder_id": "SUB-02-F3",
+     "meters": 24,
+     "residential_meters": 16,
+     "substation_id": "SUB-02",
+     "transformers": 4
+    },
+    {
+     "commercial_meters": 8,
+     "feeder_id": "SUB-03-F1",
+     "meters": 24,
+     "residential_meters": 16,
+     "substation_id": "SUB-03",
+     "transformers": 4
+    },
+    {
+     "commercial_meters": 8,
+     "feeder_id": "SUB-03-F2",
+     "meters": 24,
+     "residential_meters": 16,
+     "substation_id": "SUB-03",
+     "transformers": 4
+    },
+    {
+     "commercial_meters": 8,
+     "feeder_id": "SUB-03-F3",
+     "meters": 24,
+     "residential_meters": 16,
+     "substation_id": "SUB-03",
+     "transformers": 4
+    }
+   ]
+  },
+  {
+   "product": "outage_reliability",
+   "owner": "data-products-team",
+   "description": "Per-feeder outage reliability rollup: event counts, total duration and customer-minutes interrupted - the inputs to SAIDI/SAIFI-style reliability reporting.",
+   "table": {
+    "layer": "gold",
+    "name": "outage_reliability"
+   },
+   "schema": {
+    "customer_minutes_interrupted": "number",
+    "feeder_id": "string",
+    "outage_events": "number",
+    "total_duration_minutes": "number"
+   },
+   "published_version": 3,
+   "status": "published",
+   "published_rows": 9,
+   "sample": [
+    {
+     "customer_minutes_interrupted": 1950.0,
+     "feeder_id": "SUB-01-F1",
+     "outage_events": 1,
+     "total_duration_minutes": 130.0
+    },
+    {
+     "customer_minutes_interrupted": 0.0,
+     "feeder_id": "SUB-01-F2",
+     "outage_events": 0,
+     "total_duration_minutes": 0.0
+    },
+    {
+     "customer_minutes_interrupted": 2920.0,
+     "feeder_id": "SUB-01-F3",
+     "outage_events": 4,
+     "total_duration_minutes": 207.0
+    },
+    {
+     "customer_minutes_interrupted": 2370.0,
+     "feeder_id": "SUB-02-F1",
+     "outage_events": 3,
+     "total_duration_minutes": 180.0
+    },
+    {
+     "customer_minutes_interrupted": 0.0,
+     "feeder_id": "SUB-02-F2",
+     "outage_events": 0,
+     "total_duration_minutes": 0.0
+    },
+    {
+     "customer_minutes_interrupted": 1800.0,
+     "feeder_id": "SUB-02-F3",
+     "outage_events": 1,
+     "total_duration_minutes": 180.0
+    },
+    {
+     "customer_minutes_interrupted": 3005.0,
+     "feeder_id": "SUB-03-F1",
+     "outage_events": 2,
+     "total_duration_minutes": 155.0
+    },
+    {
+     "customer_minutes_interrupted": 2130.0,
+     "feeder_id": "SUB-03-F2",
+     "outage_events": 3,
+     "total_duration_minutes": 182.0
+    },
+    {
+     "customer_minutes_interrupted": 4500.0,
+     "feeder_id": "SUB-03-F3",
+     "outage_events": 4,
+     "total_duration_minutes": 390.0
+    }
+   ]
+  }
+ ],
+ "triage": {
+  "id": "triage-feeder_load-batch_defect",
+  "product": "feeder_load",
+  "batch": "batch_defect",
+  "failed_gates": [
+   "quarantine_rate"
+  ],
+  "status": "resolved",
+  "classification": "MIXED_QUALITY_REGRESSION",
+  "action": "full_source_redelivery",
+  "remediation": "No single dominant cause: request a full clean redelivery from the source system, hold the new version unpublished until gates pass, and open a source-quality review.",
+  "signals": [
+   "dominant quarantine reason duplicate: 12/39 (31%)",
+   "no single reason reaches 50% of quarantined rows"
+  ],
+  "root_cause_hypothesis": "Several independent quality faults hit feeder_load's inputs at once - treat as a source-system regression, not a single bug.",
+  "requires_human_approval": true,
+  "approved_by": "data_steward",
+  "resolution_run": "run-003"
+ },
+ "eval": {
+  "summary": "Frozen triage eval (v1, frozen 2026-12-02): 40/40",
+  "detail": [
+   "DUPLICATE_SURGE: 5/5",
+   "FRESHNESS_BREACH: 5/5",
+   "LATE_DATA: 5/5",
+   "MIXED_QUALITY_REGRESSION: 5/5",
+   "NULL_SPIKE: 5/5",
+   "ORPHAN_RECORDS: 5/5",
+   "RANGE_VIOLATION: 5/5",
+   "SCHEMA_DRIFT: 5/5"
+  ],
+  "passed": true
+ }
+}

@@ -1,0 +1,675 @@
+{
+ "version": "v1",
+ "frozen": "2026-12-02",
+ "cases": [
+  {
+   "id": "case-01",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "duplicate": 42,
+     "null_value": 6,
+     "late_arrival": 3
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 51
+   },
+   "expected_class": "DUPLICATE_SURGE",
+   "expected_action": "enable_idempotent_ingest"
+  },
+  {
+   "id": "case-02",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "duplicate": 25,
+     "orphan_record": 5
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 30
+   },
+   "expected_class": "DUPLICATE_SURGE",
+   "expected_action": "enable_idempotent_ingest"
+  },
+  {
+   "id": "case-03",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "duplicate": 60
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 60
+   },
+   "expected_class": "DUPLICATE_SURGE",
+   "expected_action": "enable_idempotent_ingest"
+  },
+  {
+   "id": "case-04",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "duplicate": 18,
+     "null_value": 9,
+     "range_violation": 5
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 32
+   },
+   "expected_class": "DUPLICATE_SURGE",
+   "expected_action": "enable_idempotent_ingest"
+  },
+  {
+   "id": "case-05",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "duplicate": 11,
+     "late_arrival": 4,
+     "orphan_record": 2
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 17
+   },
+   "expected_class": "DUPLICATE_SURGE",
+   "expected_action": "enable_idempotent_ingest"
+  },
+  {
+   "id": "case-06",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "null_value": 38,
+     "duplicate": 7
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 45
+   },
+   "expected_class": "NULL_SPIKE",
+   "expected_action": "enforce_source_contract"
+  },
+  {
+   "id": "case-07",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "null_value": 22,
+     "range_violation": 4,
+     "late_arrival": 2
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 28
+   },
+   "expected_class": "NULL_SPIKE",
+   "expected_action": "enforce_source_contract"
+  },
+  {
+   "id": "case-08",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "null_value": 51
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 51
+   },
+   "expected_class": "NULL_SPIKE",
+   "expected_action": "enforce_source_contract"
+  },
+  {
+   "id": "case-09",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "null_value": 15,
+     "duplicate": 6
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 21
+   },
+   "expected_class": "NULL_SPIKE",
+   "expected_action": "enforce_source_contract"
+  },
+  {
+   "id": "case-10",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "null_value": 29,
+     "orphan_record": 8,
+     "duplicate": 3
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 40
+   },
+   "expected_class": "NULL_SPIKE",
+   "expected_action": "enforce_source_contract"
+  },
+  {
+   "id": "case-11",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "range_violation": 33,
+     "null_value": 5
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 38
+   },
+   "expected_class": "RANGE_VIOLATION",
+   "expected_action": "fix_source_validation"
+  },
+  {
+   "id": "case-12",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "range_violation": 19,
+     "duplicate": 6
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 25
+   },
+   "expected_class": "RANGE_VIOLATION",
+   "expected_action": "fix_source_validation"
+  },
+  {
+   "id": "case-13",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "range_violation": 47
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 47
+   },
+   "expected_class": "RANGE_VIOLATION",
+   "expected_action": "fix_source_validation"
+  },
+  {
+   "id": "case-14",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "range_violation": 12,
+     "late_arrival": 3,
+     "null_value": 2
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 17
+   },
+   "expected_class": "RANGE_VIOLATION",
+   "expected_action": "fix_source_validation"
+  },
+  {
+   "id": "case-15",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "range_violation": 26,
+     "orphan_record": 7
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 33
+   },
+   "expected_class": "RANGE_VIOLATION",
+   "expected_action": "fix_source_validation"
+  },
+  {
+   "id": "case-16",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "orphan_record": 29,
+     "duplicate": 4
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 33
+   },
+   "expected_class": "ORPHAN_RECORDS",
+   "expected_action": "register_or_hold_orphans"
+  },
+  {
+   "id": "case-17",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "orphan_record": 17,
+     "null_value": 5
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 22
+   },
+   "expected_class": "ORPHAN_RECORDS",
+   "expected_action": "register_or_hold_orphans"
+  },
+  {
+   "id": "case-18",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "orphan_record": 44
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 44
+   },
+   "expected_class": "ORPHAN_RECORDS",
+   "expected_action": "register_or_hold_orphans"
+  },
+  {
+   "id": "case-19",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "orphan_record": 13,
+     "late_arrival": 4,
+     "duplicate": 2
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 19
+   },
+   "expected_class": "ORPHAN_RECORDS",
+   "expected_action": "register_or_hold_orphans"
+  },
+  {
+   "id": "case-20",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "orphan_record": 23,
+     "range_violation": 6
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 29
+   },
+   "expected_class": "ORPHAN_RECORDS",
+   "expected_action": "register_or_hold_orphans"
+  },
+  {
+   "id": "case-21",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "late_arrival": 36,
+     "duplicate": 5
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 41
+   },
+   "expected_class": "LATE_DATA",
+   "expected_action": "repair_watermark_redeliver"
+  },
+  {
+   "id": "case-22",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "late_arrival": 21,
+     "null_value": 6
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 27
+   },
+   "expected_class": "LATE_DATA",
+   "expected_action": "repair_watermark_redeliver"
+  },
+  {
+   "id": "case-23",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "late_arrival": 55
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 55
+   },
+   "expected_class": "LATE_DATA",
+   "expected_action": "repair_watermark_redeliver"
+  },
+  {
+   "id": "case-24",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "late_arrival": 14,
+     "orphan_record": 4
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 18
+   },
+   "expected_class": "LATE_DATA",
+   "expected_action": "repair_watermark_redeliver"
+  },
+  {
+   "id": "case-25",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "late_arrival": 27,
+     "range_violation": 5,
+     "duplicate": 3
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 35
+   },
+   "expected_class": "LATE_DATA",
+   "expected_action": "repair_watermark_redeliver"
+  },
+  {
+   "id": "case-26",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {},
+    "schema_errors": 3,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 0
+   },
+   "expected_class": "SCHEMA_DRIFT",
+   "expected_action": "review_schema_contract"
+  },
+  {
+   "id": "case-27",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "duplicate": 20
+    },
+    "schema_errors": 11,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 20
+   },
+   "expected_class": "SCHEMA_DRIFT",
+   "expected_action": "review_schema_contract"
+  },
+  {
+   "id": "case-28",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "null_value": 15,
+     "duplicate": 9
+    },
+    "schema_errors": 1,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 24
+   },
+   "expected_class": "SCHEMA_DRIFT",
+   "expected_action": "review_schema_contract"
+  },
+  {
+   "id": "case-29",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {},
+    "schema_errors": 27,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 0
+   },
+   "expected_class": "SCHEMA_DRIFT",
+   "expected_action": "review_schema_contract"
+  },
+  {
+   "id": "case-30",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "orphan_record": 31
+    },
+    "schema_errors": 6,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 31
+   },
+   "expected_class": "SCHEMA_DRIFT",
+   "expected_action": "review_schema_contract"
+  },
+  {
+   "id": "case-31",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {},
+    "schema_errors": 0,
+    "freshness_lag_hours": 30,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 0
+   },
+   "expected_class": "FRESHNESS_BREACH",
+   "expected_action": "repair_pipeline_schedule"
+  },
+  {
+   "id": "case-32",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {},
+    "schema_errors": 0,
+    "freshness_lag_hours": 49,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 0
+   },
+   "expected_class": "FRESHNESS_BREACH",
+   "expected_action": "repair_pipeline_schedule"
+  },
+  {
+   "id": "case-33",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {},
+    "schema_errors": 0,
+    "freshness_lag_hours": 72,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 0
+   },
+   "expected_class": "FRESHNESS_BREACH",
+   "expected_action": "repair_pipeline_schedule"
+  },
+  {
+   "id": "case-34",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {},
+    "schema_errors": 0,
+    "freshness_lag_hours": 26,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 0
+   },
+   "expected_class": "FRESHNESS_BREACH",
+   "expected_action": "repair_pipeline_schedule"
+  },
+  {
+   "id": "case-35",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {},
+    "schema_errors": 0,
+    "freshness_lag_hours": 96,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 0
+   },
+   "expected_class": "FRESHNESS_BREACH",
+   "expected_action": "repair_pipeline_schedule"
+  },
+  {
+   "id": "case-36",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "duplicate": 12,
+     "null_value": 9,
+     "range_violation": 7,
+     "orphan_record": 6,
+     "late_arrival": 5
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 39
+   },
+   "expected_class": "MIXED_QUALITY_REGRESSION",
+   "expected_action": "full_source_redelivery"
+  },
+  {
+   "id": "case-37",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "duplicate": 10,
+     "null_value": 10,
+     "orphan_record": 5
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 25
+   },
+   "expected_class": "MIXED_QUALITY_REGRESSION",
+   "expected_action": "full_source_redelivery"
+  },
+  {
+   "id": "case-38",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "null_value": 8,
+     "range_violation": 8,
+     "late_arrival": 7
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 23
+   },
+   "expected_class": "MIXED_QUALITY_REGRESSION",
+   "expected_action": "full_source_redelivery"
+  },
+  {
+   "id": "case-39",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "duplicate": 6,
+     "orphan_record": 6,
+     "range_violation": 6,
+     "null_value": 6
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 24
+   },
+   "expected_class": "MIXED_QUALITY_REGRESSION",
+   "expected_action": "full_source_redelivery"
+  },
+  {
+   "id": "case-40",
+   "context": {
+    "product": "feeder_load",
+    "quarantine_histogram": {
+     "late_arrival": 9,
+     "duplicate": 8,
+     "null_value": 11,
+     "orphan_record": 4
+    },
+    "schema_errors": 0,
+    "freshness_lag_hours": 0,
+    "freshness_sla_hours": 24,
+    "source_rows": 5207,
+    "quarantined_rows": 32
+   },
+   "expected_class": "MIXED_QUALITY_REGRESSION",
+   "expected_action": "full_source_redelivery"
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Data Products — Databricks-style data-products platform</title>
+<style>
+  :root { --ink:#17202a; --muted:#5d6d7e; --line:#d5dbdb; --accent:#b03a2e; --ok:#1e8449; --bad:#c0392b; --bg:#f8f9f9; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#17202a; color:#fff; padding:28px 20px 22px; }
+  header .wrap, main { max-width:1020px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  header p { margin:4px 0; color:#d6dbdf; max-width:760px; }
+  .badge { display:inline-block; background:#7d6608; color:#fff; border-radius:3px; padding:1px 8px; font-size:12px; margin-right:6px; }
+  a { color:#2471a3; }
+  header a { color:#85c1e9; }
+  main { padding:20px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+  .kpi, .card { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:14px 16px; }
+  .kpi b { display:block; font-size:24px; }
+  .kpi span { color:var(--muted); font-size:13px; }
+  .card { margin-bottom:20px; }
+  .card h2 { margin:0 0 10px; font-size:18px; }
+  .card h3 { margin:14px 0 6px; font-size:15px; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { border-bottom:1px solid var(--line); text-align:left; padding:6px 8px; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .pass { color:var(--ok); font-weight:600; }
+  .fail { color:var(--bad); font-weight:600; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .layer { border:1px solid var(--line); border-radius:6px; padding:10px 14px; background:#fdfefe; }
+  .layer b { display:block; }
+  .arrow { color:var(--muted); font-size:18px; }
+  .bar-row { display:grid; grid-template-columns:150px 1fr 40px; gap:10px; align-items:center; margin:4px 0; font-size:13.5px; }
+  .bar { background:#eaf2f8; height:16px; border-radius:3px; position:relative; }
+  .bar i { position:absolute; inset:0 auto 0 0; background:var(--accent); border-radius:3px; }
+  .triage { border-left:4px solid var(--accent); }
+  .status { display:inline-block; border-radius:3px; padding:0 8px; font-size:12.5px; background:#eafaf1; color:var(--ok); border:1px solid var(--ok); }
+  footer { color:var(--muted); font-size:13px; max-width:1020px; margin:0 auto; padding:0 20px 30px; }
+  code { background:#eef2f3; padding:0 4px; border-radius:3px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Grid Data Products</h1>
+    <p>A Databricks-style data-products platform for utility grid data: a bronze&rarr;silver&rarr;gold
+       medallion lakehouse, governed data products published under data contracts with quality gates,
+       and an AI assistant that triages data-quality failures behind a human approval gate.</p>
+    <p><span class="badge">SYNTHETIC DATA</span> Static snapshot of a real pipeline run &mdash; no server.
+       <a href="https://github.com/Mandy8639/grid-data-products">Source on GitHub</a></p>
+  </div>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2>The pipeline story</h2>
+    <div class="flow" id="flow"></div>
+    <p id="story"></p>
+  </section>
+
+  <section class="card">
+    <h2>Governed data products</h2>
+    <table id="products"><thead><tr><th>Product</th><th>Owner</th><th>Status</th><th>Published version</th><th>Rows</th><th>What it is</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>Quality gates &mdash; the defect batch run</h2>
+    <p>A second delivery arrived with planted defects (duplicates, nulls, negative readings, unknown meters,
+       late records). Silver quarantined every bad row with a reason; the <b>feeder_load</b> contract caps the
+       quarantine rate at 0.5%, so its new version was <span class="fail">held from publication</span> and the
+       previous version stayed live.</p>
+    <table id="gates"><thead><tr><th>Product</th><th>Gate</th><th>Result</th><th>Detail</th></tr></thead><tbody></tbody></table>
+    <h3>Quarantine by reason (39 rows)</h3>
+    <div id="histogram"></div>
+  </section>
+
+  <section class="card triage">
+    <h2>AI triage &mdash; human-gated remediation</h2>
+    <div id="triage"></div>
+  </section>
+
+  <section class="card">
+    <h2>Frozen eval &mdash; triage assistant</h2>
+    <p id="eval-summary"></p>
+    <table id="eval"><thead><tr><th>Failure class</th><th>Cases</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>Sample &mdash; grid hierarchy data product</h2>
+    <table id="sample"><thead><tr><th>Feeder</th><th>Substation</th><th>Transformers</th><th>Meters</th><th>Residential</th><th>Commercial</th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+<footer>
+  Built as a portfolio project for a data-products engineering role. All data is synthetic; the local engine is a
+  dependency-light stand-in for Databricks + Delta Lake + Unity Catalog, and the same pipeline ships in Databricks
+  form under <code>databricks/</code> in the repo. Nothing here is affiliated with any utility.
+</footer>
+<script>
+fetch("snapshot.json").then(r => r.json()).then(s => {
+  const k = s.kpis;
+  document.getElementById("kpis").innerHTML = [
+    [k.meters, "meters in the grid hierarchy"], [k.feeders, "feeders / 3 substations"],
+    [k.clean_readings.toLocaleString(), "clean AMI readings (day 1)"],
+    [k.quarantined, "rows quarantined (day 2 defects)"],
+    [k.products, "governed data products"], ["40/40", "frozen triage eval"]
+  ].map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+
+  const defect = s.runs[1];
+  document.getElementById("flow").innerHTML = [
+    ["Bronze", `${defect.bronze_rows.meter_readings.toLocaleString()} readings landed as delivered`],
+    ["Silver", `${defect.silver_rows.meter_readings.toLocaleString()} cleaned &middot; ${defect.silver_rows.quarantined} quarantined`],
+    ["Gold", "3 data products rebuilt &amp; gate-checked"],
+    ["Catalog", "publish only what passes"]
+  ].map(([t, d], i, a) => `<div class="layer"><b>${t}</b>${d}</div>${i < a.length - 1 ? '<span class="arrow">&rarr;</span>' : ''}`).join("");
+  document.getElementById("story").textContent =
+    "Day 1 published all three products. Day 2's delivery breached the feeder_load quarantine gate, " +
+    "so version 2 was held, a triage item opened, and the assistant's remediation was approved by a human " +
+    "(data steward). The corrected redelivery passed every gate and published as version 3.";
+
+  document.querySelector("#products tbody").innerHTML = s.products.map(p =>
+    `<tr><td><code>${p.product}</code></td><td>${p.owner}</td><td>${p.status}</td><td>v${p.published_version}</td><td>${p.published_rows}</td><td>${p.description}</td></tr>`).join("");
+
+  const rows = [];
+  for (const [product, report] of Object.entries(defect.gate_reports))
+    for (const g of report.gates)
+      rows.push(`<tr><td><code>${product}</code></td><td>${g.type}</td><td class="${g.passed ? 'pass' : 'fail'}">${g.passed ? 'PASS' : 'FAIL'}</td><td>${g.detail}</td></tr>`);
+  document.querySelector("#gates tbody").innerHTML = rows.join("");
+
+  const hist = s.quarantine_histogram, max = Math.max(...Object.values(hist));
+  document.getElementById("histogram").innerHTML = Object.entries(hist).sort((a, b) => b[1] - a[1]).map(([reason, n]) =>
+    `<div class="bar-row"><span>${reason}</span><span class="bar"><i style="width:${(n / max) * 100}%"></i></span><span>${n}</span></div>`).join("");
+
+  const t = s.triage;
+  document.getElementById("triage").innerHTML =
+    `<p><b>Classification:</b> ${t.classification} &nbsp; <span class="status">${t.status}</span></p>
+     <p><b>Signals:</b> ${t.signals.join("; ")}</p>
+     <p><b>Root-cause hypothesis:</b> ${t.root_cause_hypothesis}</p>
+     <p><b>Proposed remediation</b> (<code>${t.action}</code>): ${t.remediation}</p>
+     <p><b>Human gate:</b> nothing was applied until a data steward approved it; approval triggered the corrected
+        redelivery and reprocess (resolution run <code>${t.resolution_run}</code>).</p>`;
+
+  document.getElementById("eval-summary").textContent = s.eval.summary + " — the assistant's classification and playbook action are checked on 40 frozen, labelled failure contexts (5 per class).";
+  document.querySelector("#eval tbody").innerHTML = s.eval.detail.map(line => {
+    const m = line.match(/(.+):\s*(\d+\/\d+)/);
+    return m ? `<tr><td>${m[1].trim()}</td><td>${m[2]}</td></tr>` : "";
+  }).join("");
+
+  const grid = s.products.find(p => p.product === "grid_hierarchy");
+  document.querySelector("#sample tbody").innerHTML = grid.sample.map(r =>
+    `<tr><td>${r.feeder_id}</td><td>${r.substation_id}</td><td>${r.transformers}</td><td>${r.meters}</td><td>${r.residential_meters}</td><td>${r.commercial_meters}</td></tr>`).join("");
+}).catch(e => {
+  document.querySelector("main").innerHTML = "<section class='card'><h2>Snapshot unavailable</h2><p>The demo data file (snapshot.json) could not be loaded. On GitHub Pages it sits next to this page; if you opened this file locally, serve the folder over HTTP instead.</p></section>";
+});
+</script>
+</body>
+</html>
