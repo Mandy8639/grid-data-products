@@ -1,0 +1,17 @@
+{
+ "entries": [
+  {
+   "name": "gold-products-rag",
+   "version": "1.0.0",
+   "kind": "embeddings+retrieval (feature-hashed, pgvector-shaped)",
+   "eval_suite": "eval_ai v1 (frozen 2026-12-05)",
+   "eval_score": {
+    "passed": 25,
+    "total": 25
+   },
+   "state": "promoted",
+   "artifact": "sql/ai_chunks_pgvector.sql",
+   "registered_at": "2026-12-06T02:02:52+00:00"
+  }
+ ]
+}

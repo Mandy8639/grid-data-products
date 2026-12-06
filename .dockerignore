@@ -1,0 +1,7 @@
+.venv
+.venv-spark
+.git
+platform_data
+__pycache__
+.pytest_cache
+docs

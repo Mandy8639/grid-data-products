@@ -1,0 +1,4 @@
+# Spark execution environment for spark/run_spark_pipeline.py.
+# Kept separate from requirements.txt: the platform itself never imports
+# Spark. Also needs a JRE/JDK 17 (JAVA_HOME) - PySpark bundles no JVM.
+pyspark==3.5.3

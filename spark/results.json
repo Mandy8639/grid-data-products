@@ -1,0 +1,119 @@
+{
+ "executed_at": "2026-12-06T02:10:17+00:00",
+ "environment": {
+  "pyspark_version": "3.5.3",
+  "python": "3.12.3",
+  "java": "openjdk version \"17.0.21.1\" 2026-11-17",
+  "master": "local[2]",
+  "note": "Real Apache Spark session running locally. This is NOT a Databricks workspace run: no Unity Catalog, no Delta Lake tables, no cluster."
+ },
+ "batches": {
+  "batch_clean": {
+   "stages": {
+    "bronze_ingest": {
+     "output_rows": 5184,
+     "seconds": 1.451
+    },
+    "silver_clean": {
+     "input_rows": 5184,
+     "excluded_by_batch_day_filter": 0,
+     "orphan_record": 0,
+     "duplicate": 0,
+     "null_value": 0,
+     "range_violation": 0,
+     "output_rows": 5184,
+     "quarantine_rows": 0,
+     "seconds": 7.182
+    },
+    "gold_build": {
+     "feeder_load_rows": 216,
+     "grid_hierarchy_rows": 9,
+     "outage_reliability_rows": 9,
+     "seconds": 4.297
+    }
+   }
+  },
+  "batch_defect": {
+   "stages": {
+    "bronze_ingest": {
+     "output_rows": 5207,
+     "seconds": 0.168
+    },
+    "silver_clean": {
+     "input_rows": 5207,
+     "excluded_by_batch_day_filter": 5,
+     "orphan_record": 6,
+     "duplicate": 12,
+     "null_value": 9,
+     "range_violation": 7,
+     "output_rows": 5168,
+     "quarantine_rows": 34,
+     "seconds": 3.444
+    },
+    "gold_build": {
+     "feeder_load_rows": 216,
+     "grid_hierarchy_rows": 9,
+     "outage_reliability_rows": 9,
+     "seconds": 2.401
+    }
+   }
+  }
+ },
+ "reconciliation": {
+  "batch_clean": {
+   "clean_rows_match": true,
+   "spark_clean_rows": 5184,
+   "local_clean_rows": 5184,
+   "quarantine": {
+    "spark_rows": 0,
+    "local_rows": 0,
+    "excluded_by_batch_day_filter": 0,
+    "explanation": "The notebook filters bronze to the batch day before cleaning, so late-arrival rows are excluded upstream and never quarantined; the local engine quarantines them with reason 'late_arrival'. spark quarantine + excluded-by-filter == local quarantine.",
+    "reconciles": true
+   },
+   "feeder_load": {
+    "spark_rows": 216,
+    "local_rows": 216,
+    "mismatches": []
+   },
+   "grid_hierarchy": {
+    "spark_rows": 9,
+    "local_rows": 9,
+    "mismatches": []
+   },
+   "outage_reliability": {
+    "spark_rows": 9,
+    "local_rows": 9,
+    "mismatches": []
+   }
+  },
+  "batch_defect": {
+   "clean_rows_match": true,
+   "spark_clean_rows": 5168,
+   "local_clean_rows": 5168,
+   "quarantine": {
+    "spark_rows": 34,
+    "local_rows": 39,
+    "excluded_by_batch_day_filter": 5,
+    "explanation": "The notebook filters bronze to the batch day before cleaning, so late-arrival rows are excluded upstream and never quarantined; the local engine quarantines them with reason 'late_arrival'. spark quarantine + excluded-by-filter == local quarantine.",
+    "reconciles": true
+   },
+   "feeder_load": {
+    "spark_rows": 216,
+    "local_rows": 216,
+    "mismatches": []
+   },
+   "grid_hierarchy": {
+    "spark_rows": 9,
+    "local_rows": 9,
+    "mismatches": []
+   },
+   "outage_reliability": {
+    "spark_rows": 9,
+    "local_rows": 9,
+    "mismatches": []
+   }
+  }
+ },
+ "reconciled": true
+}

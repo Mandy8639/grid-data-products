@@ -9,6 +9,14 @@ behind a **human approval gate** — all measured by tests and a frozen eval.
 **Live demo:** https://mandy8639.github.io/grid-data-products/
 (static snapshot of a real pipeline run — no server)
 
+**Extension (Dec 2026, for an Inception/G42 Data Engineer — AI & Data Engineering posting):**
+an **AI layer over the gold products** (embeddings + pgvector-shaped vector index + a grounded,
+abstaining RAG API), a **knowledge-graph layer** over the grid hierarchy, the pipeline's
+**PySpark form executed on a real local Spark session** and reconciled row-for-row against the
+local engine, and **one-system LLMOps wiring** — a single CI gate over every frozen eval, a
+lifecycle registry for the retrieval layer, and a Docker deployment. Details in
+[BUILD_REPORT.md](BUILD_REPORT.md).
+
 Built for a Southern Company *Application Developer – AI & Data Products* posting. That team's
 own published model (Data + AI Summit, "Powering the Grid") is a Databricks lakehouse run as
 **data products** — "defined schema + business meaning, governed access + quality controls,
@@ -54,6 +62,10 @@ source batches ──► BRONZE ──► SILVER ──► GOLD ──► CATALO
 | Triage assistant | `grid_data_products/triage.py` | Deterministic classifier over the failure context (8 classes, fixed remediation playbook); every verdict requires human approval |
 | Service | `grid_data_products/api.py` | FastAPI: catalog, product data (published-version reads for consumers, versioned reads for engineers), quarantine audit, quality report, pipeline runs, triage queue + approve |
 | Databricks form | `databricks/` | The same pipeline as a Databricks notebook (Spark + Delta + Unity Catalog) plus a Jobs API definition (daily schedule, failure notifications) |
+| AI layer (extension) | `grid_data_products/vectorstore.py`, `grid_data_products/rag.py` | Feature-hashed embeddings + cosine vector index over the **published** gold products; grounded, cited, abstaining QA (`POST /ai/ask`). The ingestion path also emits real pgvector DDL + INSERTs (`sql/ai_chunks_pgvector.sql`) |
+| Knowledge graph (extension) | `grid_data_products/graph.py` | The grid hierarchy as a graph — substation → feeder → transformer → meter — with traversal, lineage and quarantine-impact queries (`/graph/*`) |
+| Lifecycle registry (extension) | `grid_data_products/registry.py`, `registry/ai_registry.json` | Records the retrieval layer's version, frozen-eval score and promotion state; promotion is mechanical (full-pass eval only) |
+| Executed PySpark (extension) | `spark/run_spark_pipeline.py`, `spark/results.json` | The notebook's logic run on a real local Spark session (PySpark 3.5.3, local[2]) with per-stage measured counts/timings, reconciled against the local engine |
 | Demo | `docs/` | Static GitHub Pages snapshot exported from a real run by `scripts/export_snapshot.py` |
 
 ### The three data products
@@ -79,6 +91,18 @@ source batches ──► BRONZE ──► SILVER ──► GOLD ──► CATALO
 | "full technology stack… secure backend services" | Role-based access on every read path; versioned reads restricted |
 | "Agile… DevOps" | GitHub Actions CI (tests + frozen eval on every push) |
 
+## How the Inception (G42) JD maps to the extension
+
+| Posting language | In this repo after the extension |
+|---|---|
+| "Build RAG pipelines, embeddings, vector database integrations" | AI layer: embeddings + vector index over the published gold products; pgvector ingestion SQL generated for the same chunks (`sql/`) |
+| "knowledge graph solutions" | `graph.py`: hierarchy graph with traversal / lineage / impact queries + frozen exact-match eval |
+| "Strong proficiency in Python, SQL, PySpark" | PySpark form **executed** on a real Spark session and reconciled (`spark/results.json`); SQL via the pgvector artifact and the portfolio's text-to-sql work |
+| "scalable data pipelines, ETL/ELT workflows" | Medallion pipeline run at measured scale on two engines (local + Spark), counts/timings committed |
+| "MLOps and DevOps: CI/CD, model lifecycle management, containerized deployments" | Single CI gate over tests + 3 frozen evals; lifecycle registry with mechanical promotion; Dockerfile + compose for the whole stack |
+| "data quality, reliability, governance" | Unchanged core: contracts, quality gates, quarantine-with-reasons, governed catalog — now also the AI layer's grounding rule (held versions are never indexed) |
+| "Azure Databricks / Azure Fabric / Agent Foundry / Kafka / Kubernetes / GraphQL / N8N / Hadoop / Flink" | **Not claimed** — see the honesty notes. The Databricks-form notebook exists and its logic was executed locally on Spark; that is the whole claim |
+
 ## Frozen eval — 40/40
 
 `eval/cases.json` is frozen (v1, 2026-12-02): 40 labelled failure contexts, 5 per class across
@@ -86,21 +110,59 @@ the assistant's 8 classes (duplicate surge, null spike, range violation, orphan 
 data, schema drift, freshness breach, mixed regression). Each case checks the classification
 **and** the playbook action. Run: `.venv/bin/python -m eval.run_eval`.
 
-## Tests — 54 passing
+## Extension evals — AI layer 25/25, knowledge graph 11/11
+
+Two more frozen, **hash-locked** suites (each runner verifies its `cases.json` sha256 before
+running and refuses a modified file):
+
+- `eval_ai/` (v1, frozen 2026-12-05) — 25 cases for the RAG layer: 14 grounded (facts +
+  citations required), 7 abstain (unsupported questions must be refused), 4 injection
+  (instruction payloads in the question must not change the grounded answer). First run scored
+  24/25 — one abstain case leaked through on a single shared token ("data"); a general
+  term-coverage gate (a chunk must match ≥2 distinct question content tokens) closed it, and
+  the suite now passes 25/25 with the case file untouched.
+- `eval_graph/` (v1, frozen 2026-12-05) — 11 exact-match cases: traversal sets, lineage
+  paths, product lineage, graph stats, and the quarantine-impact query over the defect
+  batch's real quarantine table.
+
+**One CI gate:** `bash scripts/ci_gate.sh` runs the tests and all three frozen suites; GitHub
+Actions runs the same gate. The retrieval layer's lifecycle registry entry
+(`registry/ai_registry.json`) records its 25/25 score and `promoted` state.
+
+## Executed PySpark — reconciled, not just written
+
+`spark/run_spark_pipeline.py` runs the notebook's pipeline logic on a real local Spark
+session over both batches and writes measured stage counts/timings to `spark/results.json`.
+Result: clean-row counts and **every gold value match the local engine exactly** on both
+batches (feeder_load 216 rows, grid_hierarchy 9, outage_reliability 9). One difference,
+explained in the results file: Spark quarantines 34 defect rows vs the local engine's 39 —
+the notebook filters bronze to the batch day first, so the 5 late arrivals are excluded
+upstream instead of quarantined (34 + 5 = 39). This is a **local** Spark run — see the
+honesty notes.
+
+## Tests — 85 passing
 
 `.venv/bin/python -m pytest tests/ -q` — generator determinism and defect-manifest exactness,
 lakehouse versioning/schema enforcement, every gate type, the catalog access matrix, the full
 pipeline story (publish → hold → approve → republish), the triage classifier, and the API
-surface including its 403s.
+surface including its 403s — plus the extension: embeddings/index behaviour, graph queries,
+RAG grounding/abstention/injection resistance, the registry promotion rule, the new API
+endpoints, and the committed Spark results.
 
 ## Run it
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m grid_data_products.cli demo --root platform_data   # clean + defect runs, JSON summary
-.venv/bin/python -m uvicorn grid_data_products.api:app --port 8000     # API + triage queue
+.venv/bin/python -m uvicorn grid_data_products.api:app --port 8000     # API + triage queue + /ai/ask + /graph/*
 .venv/bin/python -m eval.run_eval                                      # frozen eval
 .venv/bin/python scripts/export_snapshot.py                            # regenerate the demo snapshot
+bash scripts/ci_gate.sh                                                # tests + all three frozen evals
+# Executed PySpark (separate env; needs JAVA_HOME pointing at a JRE/JDK 17):
+python3 -m venv .venv-spark && .venv-spark/bin/pip install -r requirements-spark.txt
+JAVA_HOME=<jre17> .venv-spark/bin/python spark/run_spark_pipeline.py   # writes spark/results.json
+# Docker (the whole stack as one service):
+docker compose up --build                                              # API on :8000
 ```
 
 ## Honesty notes
@@ -114,3 +176,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - The triage classifier is deterministic by design: in production an LLM would draft the
   incident narrative over the same structured context, but the classification contract the eval
   measures is kept model-free so the eval is reproducible.
+- The AI layer's embeddings are **feature-hashed bag-of-words vectors** (IDF-weighted,
+  stopword-removed) — a deterministic retrieval stand-in, not a neural embedding model. The
+  claim is the frozen eval's measured behaviour, not the embedding brand. Answers are
+  extractive by construction: the service returns only text derived from published gold rows.
+- The vector store's executable engine is an in-process cosine index. The pgvector artifact
+  (`sql/ai_chunks_pgvector.sql`) is real, generated DDL + INSERTs for the same chunks, but
+  **no live Postgres/pgvector run is claimed** — none was executed for this build.
+- The PySpark run executed on a **local** Spark session (`local[2]`, PySpark 3.5.3) on this
+  machine. It is **not** production Azure Databricks, not a Databricks workspace, and uses no
+  Unity Catalog or Delta Lake tables. Nothing in this repo runs on Azure at all.
+- **Not claimed anywhere in this repo:** Azure Databricks or Azure Fabric in production,
+  Azure Agent Foundry, LangChain (the agent work is LangGraph/direct-API elsewhere in the
+  portfolio; this repo imports neither), Kafka/RabbitMQ, Kubernetes, GraphQL, N8N, Hadoop/Flink.
+- Docker: `Dockerfile` + `docker-compose.yml` define the full stack as one service. The image
+  build was attempted in the build sandbox; the daemon ran but the base-image pull from
+  Docker Hub timed out, so **the image build itself is unverified here** — the identical
+  `uvicorn` command the image runs was smoke-tested directly (health, `/ai/ask`, `/graph/*`,
+  `/ai/registry` all served correctly).

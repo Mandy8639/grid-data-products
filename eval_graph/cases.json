@@ -1,0 +1,287 @@
+{
+ "suite": "knowledge_graph_queries",
+ "version": "v1",
+ "frozen": "2026-12-05",
+ "notes": "Frozen exact-match eval for the knowledge-graph layer (eval_graph). GR-11 runs impact_of_quarantine over the defect batch's real silver quarantine table; its expected sets were computed once from the deterministic generator and frozen here.",
+ "cases": [
+  {
+   "id": "GR-01",
+   "fn": "meters_under_feeder",
+   "args": [
+    "SUB-01-F1"
+   ],
+   "expected": [
+    "SUB-01-F1-T1-M1",
+    "SUB-01-F1-T1-M2",
+    "SUB-01-F1-T1-M3",
+    "SUB-01-F1-T1-M4",
+    "SUB-01-F1-T1-M5",
+    "SUB-01-F1-T1-M6",
+    "SUB-01-F1-T2-M1",
+    "SUB-01-F1-T2-M2",
+    "SUB-01-F1-T2-M3",
+    "SUB-01-F1-T2-M4",
+    "SUB-01-F1-T2-M5",
+    "SUB-01-F1-T2-M6",
+    "SUB-01-F1-T3-M1",
+    "SUB-01-F1-T3-M2",
+    "SUB-01-F1-T3-M3",
+    "SUB-01-F1-T3-M4",
+    "SUB-01-F1-T3-M5",
+    "SUB-01-F1-T3-M6",
+    "SUB-01-F1-T4-M1",
+    "SUB-01-F1-T4-M2",
+    "SUB-01-F1-T4-M3",
+    "SUB-01-F1-T4-M4",
+    "SUB-01-F1-T4-M5",
+    "SUB-01-F1-T4-M6"
+   ]
+  },
+  {
+   "id": "GR-02",
+   "fn": "meters_under_transformer",
+   "args": [
+    "SUB-02-F3-T2"
+   ],
+   "expected": [
+    "SUB-02-F3-T2-M1",
+    "SUB-02-F3-T2-M2",
+    "SUB-02-F3-T2-M3",
+    "SUB-02-F3-T2-M4",
+    "SUB-02-F3-T2-M5",
+    "SUB-02-F3-T2-M6"
+   ]
+  },
+  {
+   "id": "GR-03",
+   "fn": "feeders_under_substation",
+   "args": [
+    "SUB-03"
+   ],
+   "expected": [
+    "SUB-03-F1",
+    "SUB-03-F2",
+    "SUB-03-F3"
+   ]
+  },
+  {
+   "id": "GR-04",
+   "fn": "transformers_under_feeder",
+   "args": [
+    "SUB-01-F2"
+   ],
+   "expected": [
+    "SUB-01-F2-T1",
+    "SUB-01-F2-T2",
+    "SUB-01-F2-T3",
+    "SUB-01-F2-T4"
+   ]
+  },
+  {
+   "id": "GR-05",
+   "fn": "lineage_path",
+   "args": [
+    "SUB-02-F3-T2-M5"
+   ],
+   "expected": [
+    "SUB-02-F3-T2-M5",
+    "SUB-02-F3-T2",
+    "SUB-02-F3",
+    "SUB-02"
+   ]
+  },
+  {
+   "id": "GR-06",
+   "fn": "what_feeds_feeder",
+   "args": [
+    "SUB-03-F1"
+   ],
+   "expected": {
+    "feeder_id": "SUB-03-F1",
+    "substation_id": "SUB-03"
+   }
+  },
+  {
+   "id": "GR-07",
+   "fn": "meters_under_substation",
+   "args": [
+    "SUB-01"
+   ],
+   "expected": [
+    "SUB-01-F1-T1-M1",
+    "SUB-01-F1-T1-M2",
+    "SUB-01-F1-T1-M3",
+    "SUB-01-F1-T1-M4",
+    "SUB-01-F1-T1-M5",
+    "SUB-01-F1-T1-M6",
+    "SUB-01-F1-T2-M1",
+    "SUB-01-F1-T2-M2",
+    "SUB-01-F1-T2-M3",
+    "SUB-01-F1-T2-M4",
+    "SUB-01-F1-T2-M5",
+    "SUB-01-F1-T2-M6",
+    "SUB-01-F1-T3-M1",
+    "SUB-01-F1-T3-M2",
+    "SUB-01-F1-T3-M3",
+    "SUB-01-F1-T3-M4",
+    "SUB-01-F1-T3-M5",
+    "SUB-01-F1-T3-M6",
+    "SUB-01-F1-T4-M1",
+    "SUB-01-F1-T4-M2",
+    "SUB-01-F1-T4-M3",
+    "SUB-01-F1-T4-M4",
+    "SUB-01-F1-T4-M5",
+    "SUB-01-F1-T4-M6",
+    "SUB-01-F2-T1-M1",
+    "SUB-01-F2-T1-M2",
+    "SUB-01-F2-T1-M3",
+    "SUB-01-F2-T1-M4",
+    "SUB-01-F2-T1-M5",
+    "SUB-01-F2-T1-M6",
+    "SUB-01-F2-T2-M1",
+    "SUB-01-F2-T2-M2",
+    "SUB-01-F2-T2-M3",
+    "SUB-01-F2-T2-M4",
+    "SUB-01-F2-T2-M5",
+    "SUB-01-F2-T2-M6",
+    "SUB-01-F2-T3-M1",
+    "SUB-01-F2-T3-M2",
+    "SUB-01-F2-T3-M3",
+    "SUB-01-F2-T3-M4",
+    "SUB-01-F2-T3-M5",
+    "SUB-01-F2-T3-M6",
+    "SUB-01-F2-T4-M1",
+    "SUB-01-F2-T4-M2",
+    "SUB-01-F2-T4-M3",
+    "SUB-01-F2-T4-M4",
+    "SUB-01-F2-T4-M5",
+    "SUB-01-F2-T4-M6",
+    "SUB-01-F3-T1-M1",
+    "SUB-01-F3-T1-M2",
+    "SUB-01-F3-T1-M3",
+    "SUB-01-F3-T1-M4",
+    "SUB-01-F3-T1-M5",
+    "SUB-01-F3-T1-M6",
+    "SUB-01-F3-T2-M1",
+    "SUB-01-F3-T2-M2",
+    "SUB-01-F3-T2-M3",
+    "SUB-01-F3-T2-M4",
+    "SUB-01-F3-T2-M5",
+    "SUB-01-F3-T2-M6",
+    "SUB-01-F3-T3-M1",
+    "SUB-01-F3-T3-M2",
+    "SUB-01-F3-T3-M3",
+    "SUB-01-F3-T3-M4",
+    "SUB-01-F3-T3-M5",
+    "SUB-01-F3-T3-M6",
+    "SUB-01-F3-T4-M1",
+    "SUB-01-F3-T4-M2",
+    "SUB-01-F3-T4-M3",
+    "SUB-01-F3-T4-M4",
+    "SUB-01-F3-T4-M5",
+    "SUB-01-F3-T4-M6"
+   ]
+  },
+  {
+   "id": "GR-08",
+   "fn": "product_lineage",
+   "args": [
+    "feeder_load"
+   ],
+   "expected": [
+    "silver.meter_readings",
+    "silver.grid_hierarchy"
+   ]
+  },
+  {
+   "id": "GR-09",
+   "fn": "product_lineage",
+   "args": [
+    "outage_reliability"
+   ],
+   "expected": [
+    "silver.outage_events",
+    "silver.grid_hierarchy"
+   ]
+  },
+  {
+   "id": "GR-10",
+   "fn": "stats",
+   "args": [],
+   "expected": {
+    "substations": 3,
+    "feeders": 9,
+    "transformers": 36,
+    "meters": 216,
+    "edges": 261
+   }
+  },
+  {
+   "id": "GR-11",
+   "fn": "impact_of_quarantine",
+   "args": [
+    "<defect-batch quarantine>"
+   ],
+   "expected": {
+    "meters": [
+     "SUB-01-F1-T1-M2",
+     "SUB-01-F1-T1-M5",
+     "SUB-01-F1-T3-M4",
+     "SUB-01-F2-T1-M5",
+     "SUB-01-F2-T1-M6",
+     "SUB-01-F2-T2-M3",
+     "SUB-01-F2-T3-M1",
+     "SUB-01-F3-T3-M5",
+     "SUB-01-F3-T3-M6",
+     "SUB-02-F1-T1-M6",
+     "SUB-02-F1-T3-M4",
+     "SUB-02-F1-T4-M4",
+     "SUB-02-F2-T2-M1",
+     "SUB-02-F2-T3-M2",
+     "SUB-02-F2-T3-M5",
+     "SUB-02-F2-T4-M5",
+     "SUB-02-F3-T2-M6",
+     "SUB-02-F3-T3-M2",
+     "SUB-02-F3-T3-M3",
+     "SUB-02-F3-T4-M1",
+     "SUB-02-F3-T4-M4",
+     "SUB-03-F1-T1-M2",
+     "SUB-03-F1-T2-M4",
+     "SUB-03-F1-T4-M6",
+     "SUB-03-F2-T3-M2",
+     "SUB-03-F2-T4-M2",
+     "SUB-03-F2-T4-M5",
+     "SUB-03-F3-T1-M6",
+     "SUB-03-F3-T2-M3",
+     "SUB-03-F3-T3-M6",
+     "SUB-03-F3-T4-M5"
+    ],
+    "feeders": [
+     "SUB-01-F1",
+     "SUB-01-F2",
+     "SUB-01-F3",
+     "SUB-02-F1",
+     "SUB-02-F2",
+     "SUB-02-F3",
+     "SUB-03-F1",
+     "SUB-03-F2",
+     "SUB-03-F3"
+    ],
+    "substations": [
+     "SUB-01",
+     "SUB-02",
+     "SUB-03"
+    ],
+    "unknown_meters": [
+     "GHOST-001",
+     "GHOST-002",
+     "GHOST-003",
+     "GHOST-004",
+     "GHOST-005",
+     "GHOST-006"
+    ],
+    "quarantined_rows": 39
+   }
+  }
+ ]
+}

@@ -47,7 +47,10 @@
     <h1>Grid Data Products</h1>
     <p>A Databricks-style data-products platform for utility grid data: a bronze&rarr;silver&rarr;gold
        medallion lakehouse, governed data products published under data contracts with quality gates,
-       and an AI assistant that triages data-quality failures behind a human approval gate.</p>
+       and an AI assistant that triages data-quality failures behind a human approval gate.
+       <b>Extension:</b> a grounded AI layer (embeddings + vector index + RAG) and a knowledge graph
+       over the published products, plus the pipeline's PySpark form executed on a real local Spark
+       session and reconciled against this engine.</p>
     <p><span class="badge">SYNTHETIC DATA</span> Static snapshot of a real pipeline run &mdash; no server.
        <a href="https://github.com/Mandy8639/grid-data-products">Source on GitHub</a></p>
   </div>
@@ -89,6 +92,29 @@
   </section>
 
   <section class="card">
+    <h2>AI layer &mdash; grounded QA over the published products</h2>
+    <p id="ai-note"></p>
+    <div id="ai-qa"></div>
+    <p id="ai-eval"></p>
+    <p id="ai-registry"></p>
+  </section>
+
+  <section class="card">
+    <h2>Knowledge graph &mdash; the grid hierarchy as a graph</h2>
+    <p id="graph-stats"></p>
+    <p id="graph-lineage"></p>
+    <p id="graph-impact"></p>
+    <p id="graph-eval"></p>
+  </section>
+
+  <section class="card">
+    <h2>Executed PySpark &mdash; the notebook form, actually run</h2>
+    <p id="spark-note"></p>
+    <table id="spark"><thead><tr><th>Batch</th><th>Stage</th><th>Rows in</th><th>Rows out</th><th>Seconds</th></tr></thead><tbody></tbody></table>
+    <p id="spark-recon"></p>
+  </section>
+
+  <section class="card">
     <h2>Sample &mdash; grid hierarchy data product</h2>
     <table id="sample"><thead><tr><th>Feeder</th><th>Substation</th><th>Transformers</th><th>Meters</th><th>Residential</th><th>Commercial</th></tr></thead><tbody></tbody></table>
   </section>
@@ -96,7 +122,8 @@
 <footer>
   Built as a portfolio project for a data-products engineering role. All data is synthetic; the local engine is a
   dependency-light stand-in for Databricks + Delta Lake + Unity Catalog, and the same pipeline ships in Databricks
-  form under <code>databricks/</code> in the repo. Nothing here is affiliated with any utility.
+  form under <code>databricks/</code> in the repo. The PySpark run shown above executed locally — it is not a
+  Databricks workspace run, and no Azure service is used anywhere in this repo. Nothing here is affiliated with any utility.
 </footer>
 <script>
 fetch("snapshot.json").then(r => r.json()).then(s => {
@@ -151,6 +178,54 @@ fetch("snapshot.json").then(r => r.json()).then(s => {
   const grid = s.products.find(p => p.product === "grid_hierarchy");
   document.querySelector("#sample tbody").innerHTML = grid.sample.map(r =>
     `<tr><td>${r.feeder_id}</td><td>${r.substation_id}</td><td>${r.transformers}</td><td>${r.meters}</td><td>${r.residential_meters}</td><td>${r.commercial_meters}</td></tr>`).join("");
+
+  const ext = s.extension;
+  if (ext) {
+    const ai = ext.ai_layer;
+    document.getElementById("ai-note").textContent =
+      `${ai.chunks_indexed} chunks indexed from the published gold products (embeddings + vector index; ` +
+      `the ingestion path also emits real pgvector SQL). Answers are extractive: the service can only return ` +
+      `text derived from published rows, with chunk citations, and it abstains when nothing grounds an answer. ${ai.note}`;
+    document.getElementById("ai-qa").innerHTML = ai.demo_qa.map(qa =>
+      `<p><b>Q:</b> ${qa.question}<br><b>A:</b> ${qa.abstained ? "<span class='fail'>ABSTAINED</span> — " : ""}${qa.answer}` +
+      `${qa.citations.length ? `<br><span style="color:var(--muted)">citations: ${qa.citations.map(c => `<code>${c}</code>`).join(", ")}</span>` : ""}</p>`).join("");
+    document.getElementById("ai-eval").innerHTML =
+      `<b>Frozen eval:</b> ${ai.eval_summary} — grounded / abstain / injection cases, hash-locked.`;
+    const reg = ai.registry && ai.registry[0];
+    if (reg) document.getElementById("ai-registry").innerHTML =
+      `<b>Lifecycle registry:</b> <code>${reg.name}</code> v${reg.version} — eval ${reg.eval_score.passed}/${reg.eval_score.total}, state <span class="status">${reg.state}</span> (promotion is mechanical: only a full-pass eval promotes).`;
+
+    const g = ext.graph;
+    document.getElementById("graph-stats").textContent =
+      `Graph over the same hierarchy rows the pipeline cleans: ${g.stats.substations} substations, ${g.stats.feeders} feeders, ` +
+      `${g.stats.transformers} transformers, ${g.stats.meters} meters, ${g.stats.edges} containment edges, plus product lineage edges.`;
+    document.getElementById("graph-lineage").innerHTML =
+      `<b>Lineage path</b> for meter <code>${g.sample_lineage[0]}</code>: ${g.sample_lineage.map(n => `<code>${n}</code>`).join(" &rarr; ")}`;
+    document.getElementById("graph-impact").textContent =
+      `Quarantine impact of the defect batch: ${g.impact.quarantined_rows} quarantined rows touch ${g.impact.meters.length} known meters ` +
+      `across all ${g.impact.feeders.length} feeders, plus ${g.impact.unknown_meters.length} unknown (orphan) meters reported separately.`;
+    document.getElementById("graph-eval").innerHTML = `<b>Frozen eval:</b> ${g.eval_summary} — exact-match traversal, lineage and impact queries.`;
+
+    const sp = ext.spark;
+    if (sp) {
+      document.getElementById("spark-note").textContent =
+        `The Databricks-notebook pipeline logic executed on a real local Spark session (${sp.environment.pyspark_version}, ` +
+        `${sp.environment.java}, master ${sp.environment.master}) on ${sp.executed_at.slice(0, 10)}. ${sp.environment.note}`;
+      const srows = [];
+      for (const [batch, stages] of Object.entries(sp.batches)) {
+        srows.push(`<tr><td>${batch}</td><td>bronze_ingest</td><td>—</td><td>${stages.bronze_ingest.output_rows.toLocaleString()}</td><td>${stages.bronze_ingest.seconds}</td></tr>`);
+        srows.push(`<tr><td>${batch}</td><td>silver_clean</td><td>${stages.silver_clean.input_rows.toLocaleString()}</td><td>${stages.silver_clean.output_rows.toLocaleString()}</td><td>${stages.silver_clean.seconds}</td></tr>`);
+        srows.push(`<tr><td>${batch}</td><td>gold_build</td><td>—</td><td>${stages.gold_build.feeder_load_rows} feeder_load / ${stages.gold_build.grid_hierarchy_rows} hierarchy / ${stages.gold_build.outage_reliability_rows} outage rows</td><td>${stages.gold_build.seconds}</td></tr>`);
+      }
+      document.querySelector("#spark tbody").innerHTML = srows.join("");
+      const rec = sp.reconciliation.batch_defect;
+      document.getElementById("spark-recon").innerHTML =
+        `<b>Reconciliation vs the local engine: ${sp.reconciled ? "<span class='pass'>FULL MATCH</span>" : "<span class='fail'>DIFFERS</span>"}</b> — ` +
+        `clean rows, and every feeder_load / grid_hierarchy / outage_reliability value, identical between Spark and the local engine on both batches. ` +
+        `One explained difference: Spark quarantines ${rec.quarantine.spark_rows} rows vs the local ${rec.quarantine.local_rows} — the notebook filters bronze to the batch day first, ` +
+        `so the ${rec.quarantine.excluded_by_batch_day_filter} late arrivals are excluded upstream instead of quarantined (${rec.quarantine.spark_rows} + ${rec.quarantine.excluded_by_batch_day_filter} = ${rec.quarantine.local_rows}).`;
+    }
+  }
 }).catch(e => {
   document.querySelector("main").innerHTML = "<section class='card'><h2>Snapshot unavailable</h2><p>The demo data file (snapshot.json) could not be loaded. On GitHub Pages it sits next to this page; if you opened this file locally, serve the folder over HTTP instead.</p></section>";
 });

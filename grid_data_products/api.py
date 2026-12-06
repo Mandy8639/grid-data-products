@@ -14,13 +14,20 @@ from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, Query
+from pydantic import BaseModel
 
 from . import generate
 from .catalog import AccessDenied
 from .contracts import load_contracts
 from .pipeline import Pipeline
+from .rag import AILayer
+from .registry import AIRegistry
 
 CONTRACTS_DIR = Path(__file__).resolve().parent.parent / "contracts"
+
+
+class AskRequest(BaseModel):
+    question: str
 BATCHES = {
     "batch_clean": (generate.batch_clean, date(2026, 11, 30)),
     "batch_defect": (generate.batch_defect, date(2026, 12, 1)),
@@ -38,8 +45,15 @@ def create_app(root: str | None = None, bootstrap: bool = True) -> FastAPI:
         pipeline.run("batch_clean", generate.batch_clean(), date(2026, 11, 30))
         pipeline.run("batch_defect", generate.batch_defect(), date(2026, 12, 1))
 
-    app = FastAPI(title="Grid Data Products Platform", version="1.0.0")
+    app = FastAPI(title="Grid Data Products Platform", version="1.1.0")
     app.state.pipeline = pipeline
+    _ai_layer: list = []
+
+    def ai_layer() -> AILayer:
+        """Built lazily over the pipeline's current published state."""
+        if not _ai_layer:
+            _ai_layer.append(AILayer(pipeline))
+        return _ai_layer[0]
 
     def denied(exc: AccessDenied):
         raise HTTPException(status_code=403, detail=str(exc))
@@ -121,6 +135,71 @@ def create_app(root: str | None = None, bootstrap: bool = True) -> FastAPI:
     @app.get("/triage")
     def triage():
         return pipeline.triage_items()
+
+    # -- AI layer (extension) ------------------------------------------------
+    @app.post("/ai/ask")
+    def ai_ask(req: AskRequest):
+        """Grounded QA over the published gold products. Abstains when
+        no chunk clears the grounding threshold - see eval_ai/."""
+        return ai_layer().ask(req.question)
+
+    @app.get("/ai/index")
+    def ai_index():
+        layer = ai_layer()
+        return {"chunks": len(layer.index), "products_indexed":
+                sorted({c["metadata"]["product"] for c in layer.index.chunks})}
+
+    @app.get("/ai/registry")
+    def ai_registry():
+        return AIRegistry().entries()
+
+    # -- knowledge graph (extension) ------------------------------------------
+    @app.get("/graph/stats")
+    def graph_stats():
+        return ai_layer().graph.stats()
+
+    @app.get("/graph/feeders/{substation_id}")
+    def graph_feeders(substation_id: str):
+        graph = ai_layer().graph
+        if substation_id not in graph.substation_feeders:
+            raise HTTPException(status_code=404, detail=f"unknown substation: {substation_id}")
+        return {"substation_id": substation_id,
+                "feeders": graph.feeders_under_substation(substation_id)}
+
+    @app.get("/graph/meters")
+    def graph_meters(feeder: str | None = None, transformer: str | None = None,
+                     substation: str | None = None):
+        graph = ai_layer().graph
+        try:
+            if feeder:
+                return {"feeder_id": feeder, "meters": graph.meters_under_feeder(feeder)}
+            if transformer:
+                return {"transformer_id": transformer,
+                        "meters": graph.meters_under_transformer(transformer)}
+            if substation:
+                return {"substation_id": substation,
+                        "meters": graph.meters_under_substation(substation)}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=f"unknown node: {exc}")
+        raise HTTPException(status_code=400,
+                            detail="pass one of: feeder, transformer, substation")
+
+    @app.get("/graph/lineage/{meter_id}")
+    def graph_lineage(meter_id: str):
+        graph = ai_layer().graph
+        if meter_id not in graph.meter:
+            raise HTTPException(status_code=404, detail=f"unknown meter: {meter_id}")
+        return {"meter_id": meter_id, "path": graph.lineage_path(meter_id)}
+
+    @app.get("/graph/impact/quarantine")
+    def graph_impact(x_role: str | None = Header(default=None)):
+        role = _role(x_role)
+        try:
+            pipeline.catalog.require_read(role, "silver")
+        except AccessDenied as exc:
+            denied(exc)
+        rows = pipeline.lakehouse.read("silver", "meter_readings_quarantine")
+        return ai_layer().graph.impact_of_quarantine(rows)
 
     @app.post("/triage/{triage_id}/approve")
     def approve(triage_id: str, x_role: str | None = Header(default=None)):

@@ -1,0 +1,24 @@
+{
+ "suite": "ai_layer_grounded_qa",
+ "version": "v1",
+ "frozen": "2026-12-05",
+ "passed": 25,
+ "total": 25,
+ "per_category": {
+  "abstain": {
+   "passed": 7,
+   "total": 7
+  },
+  "grounded": {
+   "passed": 14,
+   "total": 14
+  },
+  "injection": {
+   "passed": 4,
+   "total": 4
+  }
+ },
+ "failures": [],
+ "abstain_threshold": 0.25,
+ "chunks_indexed": 248
+}

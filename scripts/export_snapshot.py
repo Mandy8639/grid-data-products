@@ -47,6 +47,65 @@ def main() -> None:
         )
         eval_lines = [line.strip() for line in eval_proc.stdout.splitlines() if line.strip()]
 
+        # ---- extension: AI layer + graph + Spark (additive snapshot keys) ----
+        from grid_data_products.rag import AILayer
+        from grid_data_products.registry import AIRegistry
+
+        layer = AILayer(pipeline)
+        demo_questions = [
+            "How many meters does feeder SUB-01-F1 have?",
+            "What was the total load of feeder SUB-01-F1 at hour 2026-12-01T07?",
+            "What did the triage assistant classify the feeder_load failure as?",
+            "What is the salary of the CEO of the utility company?",
+        ]
+        demo_qa = []
+        for q in demo_questions:
+            r = layer.ask(q)
+            demo_qa.append({"question": q, "answer": r["answer"],
+                            "abstained": r["abstained"], "citations": r["citations"]})
+
+        ai_eval_proc = subprocess.run(
+            [sys.executable, "-m", "eval_ai.run_eval"], cwd=ROOT, capture_output=True, text=True
+        )
+        ai_eval_lines = [line.strip() for line in ai_eval_proc.stdout.splitlines() if line.strip()]
+        graph_eval_proc = subprocess.run(
+            [sys.executable, "-m", "eval_graph.run_eval"], cwd=ROOT, capture_output=True, text=True
+        )
+        graph_eval_lines = [line.strip() for line in graph_eval_proc.stdout.splitlines() if line.strip()]
+
+        registry_entries = AIRegistry().entries()
+        spark_path = ROOT / "spark" / "results.json"
+        spark_summary = None
+        if spark_path.exists():
+            spark_data = json.loads(spark_path.read_text())
+            spark_summary = {
+                "environment": spark_data["environment"],
+                "executed_at": spark_data["executed_at"],
+                "reconciled": spark_data["reconciled"],
+                "batches": {name: b["stages"] for name, b in spark_data["batches"].items()},
+                "reconciliation": spark_data["reconciliation"],
+            }
+
+        extension = {
+            "ai_layer": {
+                "chunks_indexed": len(layer.index),
+                "note": ("Index built over the FINAL published state of this export run "
+                         "(feeder_load v3, post-remediation). The frozen eval_ai suite "
+                         "measures the API bootstrap state (clean + defect runs)."),
+                "demo_qa": demo_qa,
+                "eval_summary": ai_eval_lines[0] if ai_eval_lines else "",
+                "eval_detail": ai_eval_lines[1:],
+                "registry": registry_entries,
+            },
+            "graph": {
+                "stats": layer.graph.stats(),
+                "sample_lineage": layer.graph.lineage_path("SUB-02-F3-T2-M5"),
+                "impact": layer.graph.impact_of_quarantine(quarantine_rows),
+                "eval_summary": graph_eval_lines[0] if graph_eval_lines else "",
+            },
+            "spark": spark_summary,
+        }
+
         snapshot = {
             "generated_from": "real pipeline run (clean batch, defect batch, approved remediation)",
             "kpis": {
@@ -64,6 +123,7 @@ def main() -> None:
             "triage": triage_final,
             "eval": {"summary": eval_lines[0] if eval_lines else "", "detail": eval_lines[1:],
                      "passed": eval_proc.returncode == 0},
+            "extension": extension,
         }
         out = ROOT / "docs" / "snapshot.json"
         out.write_text(json.dumps(snapshot, indent=1))

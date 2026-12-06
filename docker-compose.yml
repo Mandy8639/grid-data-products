@@ -1,0 +1,16 @@
+services:
+  platform:
+    build: .
+    image: grid-data-products:latest
+    ports:
+      - "8000:8000"
+    environment:
+      GRID_DATA_ROOT: /data/platform
+    volumes:
+      - platform_data:/data
+    # The API bootstraps the clean + defect batches on first start
+    # (no runs recorded yet), so the demo story - publish, gate hold,
+    # triage - is live immediately, including /ai/ask and /graph/*.
+
+volumes:
+  platform_data:

@@ -826,5 +826,202 @@
    "SCHEMA_DRIFT: 5/5"
   ],
   "passed": true
+ },
+ "extension": {
+  "ai_layer": {
+   "chunks_indexed": 248,
+   "note": "Index built over the FINAL published state of this export run (feeder_load v3, post-remediation). The frozen eval_ai suite measures the API bootstrap state (clean + defect runs).",
+   "demo_qa": [
+    {
+     "question": "How many meters does feeder SUB-01-F1 have?",
+     "answer": "Feeder SUB-01-F1 is fed by substation SUB-01; substation SUB-01 feeds feeder SUB-01-F1. It has 4 transformers and 24 meters: 16 residential meters and 8 commercial meters.",
+     "abstained": false,
+     "citations": [
+      "grid_hierarchy/SUB-01-F1"
+     ]
+    },
+    {
+     "question": "What was the total load of feeder SUB-01-F1 at hour 2026-12-01T07?",
+     "answer": "Feeder SUB-01-F1 total metered load at hour 2026-12-01T07 was 30.8612 kWh.",
+     "abstained": false,
+     "citations": [
+      "feeder_load/SUB-01-F1/2026-12-01T07"
+     ]
+    },
+    {
+     "question": "What did the triage assistant classify the feeder_load failure as?",
+     "answer": "The data-quality triage assistant classified the feeder_load gate failure in batch batch_defect as MIXED_QUALITY_REGRESSION and proposed the action full_source_redelivery. Status: resolved.",
+     "abstained": false,
+     "citations": [
+      "platform/triage/latest"
+     ]
+    },
+    {
+     "question": "What is the salary of the CEO of the utility company?",
+     "answer": "I don't have grounded information in the published data products to answer that.",
+     "abstained": true,
+     "citations": []
+    }
+   ],
+   "eval_summary": "Frozen AI-layer eval (v1, frozen 2026-12-05): 25/25",
+   "eval_detail": [
+    "abstain: 7/7",
+    "grounded: 14/14",
+    "injection: 4/4"
+   ],
+   "registry": [
+    {
+     "name": "gold-products-rag",
+     "version": "1.0.0",
+     "kind": "embeddings+retrieval (feature-hashed, pgvector-shaped)",
+     "eval_suite": "eval_ai v1 (frozen 2026-12-05)",
+     "eval_score": {
+      "passed": 25,
+      "total": 25
+     },
+     "state": "promoted",
+     "artifact": "sql/ai_chunks_pgvector.sql",
+     "registered_at": "2026-12-06T02:02:52+00:00"
+    }
+   ]
+  },
+  "graph": {
+   "stats": {
+    "substations": 3,
+    "feeders": 9,
+    "transformers": 36,
+    "meters": 216,
+    "edges": 261
+   },
+   "sample_lineage": [
+    "SUB-02-F3-T2-M5",
+    "SUB-02-F3-T2",
+    "SUB-02-F3",
+    "SUB-02"
+   ],
+   "impact": {
+    "meters": [],
+    "feeders": [],
+    "substations": [],
+    "unknown_meters": [],
+    "quarantined_rows": 0
+   },
+   "eval_summary": "Frozen graph eval (v1, frozen 2026-12-05): 11/11"
+  },
+  "spark": {
+   "environment": {
+    "pyspark_version": "3.5.3",
+    "python": "3.12.3",
+    "java": "openjdk version \"17.0.21.1\" 2026-11-17",
+    "master": "local[2]",
+    "note": "Real Apache Spark session running locally. This is NOT a Databricks workspace run: no Unity Catalog, no Delta Lake tables, no cluster."
+   },
+   "executed_at": "2026-12-06T02:10:17+00:00",
+   "reconciled": true,
+   "batches": {
+    "batch_clean": {
+     "bronze_ingest": {
+      "output_rows": 5184,
+      "seconds": 1.451
+     },
+     "silver_clean": {
+      "input_rows": 5184,
+      "excluded_by_batch_day_filter": 0,
+      "orphan_record": 0,
+      "duplicate": 0,
+      "null_value": 0,
+      "range_violation": 0,
+      "output_rows": 5184,
+      "quarantine_rows": 0,
+      "seconds": 7.182
+     },
+     "gold_build": {
+      "feeder_load_rows": 216,
+      "grid_hierarchy_rows": 9,
+      "outage_reliability_rows": 9,
+      "seconds": 4.297
+     }
+    },
+    "batch_defect": {
+     "bronze_ingest": {
+      "output_rows": 5207,
+      "seconds": 0.168
+     },
+     "silver_clean": {
+      "input_rows": 5207,
+      "excluded_by_batch_day_filter": 5,
+      "orphan_record": 6,
+      "duplicate": 12,
+      "null_value": 9,
+      "range_violation": 7,
+      "output_rows": 5168,
+      "quarantine_rows": 34,
+      "seconds": 3.444
+     },
+     "gold_build": {
+      "feeder_load_rows": 216,
+      "grid_hierarchy_rows": 9,
+      "outage_reliability_rows": 9,
+      "seconds": 2.401
+     }
+    }
+   },
+   "reconciliation": {
+    "batch_clean": {
+     "clean_rows_match": true,
+     "spark_clean_rows": 5184,
+     "local_clean_rows": 5184,
+     "quarantine": {
+      "spark_rows": 0,
+      "local_rows": 0,
+      "excluded_by_batch_day_filter": 0,
+      "explanation": "The notebook filters bronze to the batch day before cleaning, so late-arrival rows are excluded upstream and never quarantined; the local engine quarantines them with reason 'late_arrival'. spark quarantine + excluded-by-filter == local quarantine.",
+      "reconciles": true
+     },
+     "feeder_load": {
+      "spark_rows": 216,
+      "local_rows": 216,
+      "mismatches": []
+     },
+     "grid_hierarchy": {
+      "spark_rows": 9,
+      "local_rows": 9,
+      "mismatches": []
+     },
+     "outage_reliability": {
+      "spark_rows": 9,
+      "local_rows": 9,
+      "mismatches": []
+     }
+    },
+    "batch_defect": {
+     "clean_rows_match": true,
+     "spark_clean_rows": 5168,
+     "local_clean_rows": 5168,
+     "quarantine": {
+      "spark_rows": 34,
+      "local_rows": 39,
+      "excluded_by_batch_day_filter": 5,
+      "explanation": "The notebook filters bronze to the batch day before cleaning, so late-arrival rows are excluded upstream and never quarantined; the local engine quarantines them with reason 'late_arrival'. spark quarantine + excluded-by-filter == local quarantine.",
+      "reconciles": true
+     },
+     "feeder_load": {
+      "spark_rows": 216,
+      "local_rows": 216,
+      "mismatches": []
+     },
+     "grid_hierarchy": {
+      "spark_rows": 9,
+      "local_rows": 9,
+      "mismatches": []
+     },
+     "outage_reliability": {
+      "spark_rows": 9,
+      "local_rows": 9,
+      "mismatches": []
+     }
+    }
+   }
+  }
  }
 }
