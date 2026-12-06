@@ -50,7 +50,10 @@
        and an AI assistant that triages data-quality failures behind a human approval gate.
        <b>Extension:</b> a grounded AI layer (embeddings + vector index + RAG) and a knowledge graph
        over the published products, plus the pipeline's PySpark form executed on a real local Spark
-       session and reconciled against this engine.</p>
+       session and reconciled against this engine. <b>Second extension:</b> a customer lifecycle
+       models layer &mdash; churn and propensity models over a frozen synthetic retail-energy
+       customer book, with an MLflow registry, batch scoring, drift monitoring, and a randomised
+       retention-offer trial.</p>
     <p><span class="badge">SYNTHETIC DATA</span> Static snapshot of a real pipeline run &mdash; no server.
        <a href="https://github.com/Mandy8639/grid-data-products">Source on GitHub</a></p>
   </div>
@@ -112,6 +115,16 @@
     <p id="spark-note"></p>
     <table id="spark"><thead><tr><th>Batch</th><th>Stage</th><th>Rows in</th><th>Rows out</th><th>Seconds</th></tr></thead><tbody></tbody></table>
     <p id="spark-recon"></p>
+  </section>
+
+  <section class="card">
+    <h2>Customer lifecycle models &mdash; churn, propensity, and a measured offer</h2>
+    <p id="lc-note"></p>
+    <table id="lc-models"><thead><tr><th>Model</th><th>Selected (validation)</th><th>Holdout AUC</th><th>Hand-rule AUC</th><th>Margin</th><th>Top driver found</th><th>Spark ML AUC</th></tr></thead><tbody></tbody></table>
+    <p id="lc-cal"></p>
+    <p id="lc-experiment"></p>
+    <p id="lc-monitoring"></p>
+    <p id="lc-eval"></p>
   </section>
 
   <section class="card">
@@ -224,6 +237,41 @@ fetch("snapshot.json").then(r => r.json()).then(s => {
         `clean rows, and every feeder_load / grid_hierarchy / outage_reliability value, identical between Spark and the local engine on both batches. ` +
         `One explained difference: Spark quarantines ${rec.quarantine.spark_rows} rows vs the local ${rec.quarantine.local_rows} — the notebook filters bronze to the batch day first, ` +
         `so the ${rec.quarantine.excluded_by_batch_day_filter} late arrivals are excluded upstream instead of quarantined (${rec.quarantine.spark_rows} + ${rec.quarantine.excluded_by_batch_day_filter} = ${rec.quarantine.local_rows}).`;
+    }
+
+    const lc = ext.lifecycle;
+    if (lc) {
+      document.getElementById("lc-note").textContent =
+        `A second extension: a customer lifecycle layer on a frozen synthetic retail-energy book ` +
+        `(${lc.dataset.rows.toLocaleString()} customers, sha256-locked, published as a versioned gold product). ` +
+        `Churn and plan-upgrade propensity models are tuned on validation only, Platt-calibrated, registered in a ` +
+        `local MLflow registry, and served as a versioned batch-scoring bundle behind the platform API. ` +
+        `The same models were also fitted with Spark ML on the identical frozen splits.`;
+      const label = { churned: "Churn", upgrade: "Upgrade propensity" };
+      document.querySelector("#lc-models tbody").innerHTML = Object.entries(lc.targets).map(([t, r]) =>
+        `<tr><td>${label[t]}</td><td>${r.selected.model} (val AUC ${r.selected.validation_roc_auc})</td>` +
+        `<td>${r.holdout.roc_auc}</td><td>${r.hand_rule_roc_auc}</td>` +
+        `<td>${r.margin >= 0 ? "+" : ""}${r.margin}</td><td><code>${r.top_feature}</code></td>` +
+        `<td>${r.spark_logreg_roc_auc}</td></tr>`).join("");
+      const cal = lc.targets.churned.calibration, calu = lc.targets.upgrade.calibration;
+      document.getElementById("lc-cal").innerHTML =
+        `<b>Calibration, reported both ways:</b> churn Brier ${cal.brier_before} &rarr; ${cal.brier_after} (ECE ${cal.ece_before} &rarr; ${cal.ece_after}); ` +
+        `propensity Brier ${calu.brier_before} &rarr; ${calu.brier_after} but ECE ${calu.ece_before} &rarr; ${calu.ece_after} &mdash; calibration made the propensity model's ` +
+        `calibration error slightly worse, and that is reported, not smoothed over. Also on the record: the hand rule's F1 at its operating point ` +
+        `(${lc.targets.churned.hand_rule_f1}) beats the churn model at the 0.5 threshold (${lc.targets.churned.holdout.f1}), and the calibrated propensity model's F1 at 0.5 is ${lc.targets.upgrade.holdout.f1} &mdash; it ranks customers (AUC ${lc.targets.upgrade.holdout.roc_auc}) but almost never crosses 0.5 at a 10% base rate.`;
+      const e = lc.experiment;
+      document.getElementById("lc-experiment").innerHTML =
+        `<b>Retention-offer trial (embedded randomised A/B):</b> retention ${e.control.rate} control (n=${e.control.n.toLocaleString()}) vs ` +
+        `${e.treatment.rate} treatment (n=${e.treatment.n.toLocaleString()}) &mdash; effect ${e.effect.diff >= 0 ? "+" : ""}${(e.effect.diff * 100).toFixed(2)}pp, ` +
+        `95% CI [${(e.effect.ci_diff[0] * 100).toFixed(2)}, ${(e.effect.ci_diff[1] * 100).toFixed(2)}]pp, p=${e.test.p_value}, Cohen's h ${e.effect.cohens_h}, ` +
+        `achieved power ${e.achieved_power_at_observed_effect}. ${e.test.significant ? "The interval excludes zero: measurable at this size." : "Not significant: inconclusive at this size, reported as such."}`;
+      const m = lc.monitoring;
+      document.getElementById("lc-monitoring").innerHTML =
+        `<b>Monitoring:</b> a drifted scoring batch (harsher season: more arrears, +3&cent; prices) scores mean ${m.score_mean_current} vs the holdout reference ` +
+        `${m.score_mean_reference} (score PSI ${m.score_psi}); materially drifted features flagged: ${m.materially_drifted.map(f => `<code>${f}</code>`).join(", ")}.`;
+      document.getElementById("lc-eval").innerHTML =
+        `<b>Frozen eval:</b> ${lc.eval_summary} — dataset lock, tuning discipline, calibration, explainability vs the planted drivers, Spark reconciliation, registry round-trip, serving and monitoring cases, hash-locked. ` +
+        `Registry: ${lc.registry.map(r => `<code>${r.name}</code> v${r.version} (${r.status})`).join(", ")}.`;
     }
   }
 }).catch(e => {

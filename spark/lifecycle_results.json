@@ -1,0 +1,49 @@
+{
+ "executed_at": "2026-12-06T23:18:22+00:00",
+ "environment": {
+  "pyspark_version": "3.5.3",
+  "python": "3.12.3",
+  "java": "openjdk version \"17.0.21.1\" 2026-11-17",
+  "master": "local[2]",
+  "note": "Real Apache Spark session running locally. This is NOT a managed cloud workspace run: no cluster, no cloud storage, no vendor model registry. Spark ML fits the same algorithm families as the scikit-learn stack on the dataset product's identical frozen splits."
+ },
+ "dataset": {
+  "rows": 6000,
+  "splits": {
+   "train": {
+    "rows": 3600,
+    "churn_prevalence": 0.18
+   },
+   "validation": {
+    "rows": 1200,
+    "churn_prevalence": 0.18
+   },
+   "holdout": {
+    "rows": 1200,
+    "churn_prevalence": 0.18
+   }
+  }
+ },
+ "targets": {
+  "churned": {
+   "logistic_regression": {
+    "holdout_roc_auc": 0.7427,
+    "fit_seconds": 14.494
+   },
+   "gbt_classifier": {
+    "holdout_roc_auc": 0.7139,
+    "fit_seconds": 16.583
+   }
+  },
+  "upgrade": {
+   "logistic_regression": {
+    "holdout_roc_auc": 0.6471,
+    "fit_seconds": 5.191
+   },
+   "gbt_classifier": {
+    "holdout_roc_auc": 0.6189,
+    "fit_seconds": 8.768
+   }
+  }
+ }
+}

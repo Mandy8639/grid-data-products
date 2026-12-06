@@ -1,0 +1,58 @@
+{
+ "suite": "lifecycle",
+ "version": "v1",
+ "frozen": "2026-12-06",
+ "passed": 13,
+ "total": 13,
+ "per_category": {
+  "calibration": {
+   "passed": 1,
+   "total": 1
+  },
+  "churn_model": {
+   "passed": 1,
+   "total": 1
+  },
+  "dataset": {
+   "passed": 2,
+   "total": 2
+  },
+  "experiment": {
+   "passed": 1,
+   "total": 1
+  },
+  "explainability": {
+   "passed": 1,
+   "total": 1
+  },
+  "monitoring": {
+   "passed": 1,
+   "total": 1
+  },
+  "propensity_model": {
+   "passed": 1,
+   "total": 1
+  },
+  "registry": {
+   "passed": 1,
+   "total": 1
+  },
+  "serving": {
+   "passed": 1,
+   "total": 1
+  },
+  "spark_reconciliation": {
+   "passed": 1,
+   "total": 1
+  },
+  "tuning": {
+   "passed": 1,
+   "total": 1
+  },
+  "validation": {
+   "passed": 1,
+   "total": 1
+  }
+ },
+ "failures": []
+}

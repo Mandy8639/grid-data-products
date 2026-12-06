@@ -15,5 +15,13 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r requirements.txt
+      # Excluded from CI, explicitly: the Spark executions
+      # (spark/run_spark_pipeline.py, spark/run_spark_lifecycle.py)
+      # need a JVM and the separate pyspark venv
+      # (requirements-spark.txt). Their committed outputs
+      # (spark/results.json, spark/lifecycle_results.json) are
+      # asserted by the pytest suite and by eval_lifecycle case
+      # LC-09 inside the gate below, so the exclusion cannot hide a
+      # stale Spark result.
       - name: Run the single CI gate (tests + all frozen evals)
         run: PYTHON=python bash scripts/ci_gate.sh

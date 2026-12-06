@@ -1022,6 +1022,197 @@
      }
     }
    }
+  },
+  "lifecycle": {
+   "dataset": {
+    "rows": 6000,
+    "sha256": "17666a32be6b21cfaab942e822c9192fe0c168af8be1d0c8814430d1726e739c",
+    "version": 1
+   },
+   "targets": {
+    "churned": {
+     "selected": {
+      "model": "logistic_regression",
+      "config": 1,
+      "params": {
+       "C": 0.2
+      },
+      "validation_roc_auc": 0.75
+     },
+     "holdout": {
+      "roc_auc": 0.7424,
+      "pr_auc": 0.4151,
+      "accuracy": 0.8267,
+      "f1": 0.218,
+      "brier": 0.1292
+     },
+     "calibration": {
+      "method": "sigmoid (Platt) over the frozen train-fitted model, fitted on validation",
+      "brier_before": 0.1297,
+      "brier_after": 0.1292,
+      "ece_before": 0.0224,
+      "ece_after": 0.0194
+     },
+     "hand_rule_roc_auc": 0.7214,
+     "hand_rule_f1": 0.4105,
+     "margin": 0.021,
+     "top_feature": "arrears_count_12m",
+     "spark_logreg_roc_auc": 0.7427
+    },
+    "upgrade": {
+     "selected": {
+      "model": "logistic_regression",
+      "config": 0,
+      "params": {
+       "C": 0.05
+      },
+      "validation_roc_auc": 0.6716
+     },
+     "holdout": {
+      "roc_auc": 0.651,
+      "pr_auc": 0.1618,
+      "accuracy": 0.9,
+      "f1": 0.0,
+      "brier": 0.0877
+     },
+     "calibration": {
+      "method": "sigmoid (Platt) over the frozen train-fitted model, fitted on validation",
+      "brier_before": 0.088,
+      "brier_after": 0.0877,
+      "ece_before": 0.011,
+      "ece_after": 0.0175
+     },
+     "hand_rule_roc_auc": 0.5851,
+     "hand_rule_f1": 0.2202,
+     "margin": 0.0659,
+     "top_feature": "has_ev",
+     "spark_logreg_roc_auc": 0.6471
+    }
+   },
+   "experiment": {
+    "question": "does a retention offer to at-risk customers increase 90-day retention?",
+    "population": "eligible customers (arrears >= 1, or >= 3 service contacts in 6m, or contract ending within 3 months), randomised 50/50",
+    "outcome": "retained at 90 days (1 - churned)",
+    "planned_mde": 0.04,
+    "planned_n_per_arm_for_mde": 1749,
+    "control": {
+     "successes": 1570,
+     "n": 2100,
+     "rate": 0.7476
+    },
+    "treatment": {
+     "successes": 1662,
+     "n": 2097,
+     "rate": 0.7926
+    },
+    "effect": {
+     "diff": 0.0449,
+     "relative_lift": 0.0601,
+     "cohens_h": 0.1069,
+     "ci_diff": [
+      0.0195,
+      0.0703
+     ],
+     "ci_level": 0.95
+    },
+    "test": {
+     "name": "two-proportion z-test (pooled)",
+     "statistic": 3.4596,
+     "p_value": 0.000541,
+     "alpha": 0.05,
+     "significant": true
+    },
+    "achieved_power_at_observed_effect": 0.9333,
+    "warnings": [],
+    "segment_contract_ending": {
+     "control": {
+      "n": 245,
+      "retention_rate": 0.7592
+     },
+     "treatment": {
+      "n": 266,
+      "retention_rate": 0.8083
+     }
+    },
+    "interpretation": "significant: the interval excludes 0 - the offer's effect is measurable at this size"
+   },
+   "registry": [
+    {
+     "name": "lifecycle-churn-model",
+     "version": "1",
+     "status": "READY",
+     "run_id": "afd65656bbe943d5a0aa91b24770ad98",
+     "metrics": {
+      "brier_before_calibration": 0.1297,
+      "holdout_brier_calibrated": 0.1292,
+      "holdout_f1": 0.218,
+      "holdout_pr_auc": 0.4151,
+      "holdout_roc_auc": 0.7424,
+      "roc_auc_over_best_baseline": 0.021,
+      "validation_roc_auc": 0.75
+     },
+     "params": {
+      "target": "churned",
+      "selected_model": "logistic_regression",
+      "selected_config": "1",
+      "dataset_sha256": "17666a32be6b21cfaab942e822c9192fe0c168af8be1d0c8814430d1726e739c",
+      "n_train": "3600",
+      "n_validation": "1200",
+      "n_holdout": "1200",
+      "selection_source": "validation"
+     }
+    },
+    {
+     "name": "lifecycle-propensity-model",
+     "version": "1",
+     "status": "READY",
+     "run_id": "cedd4dfbd95245f2a95457be487bea9f",
+     "metrics": {
+      "brier_before_calibration": 0.088,
+      "holdout_brier_calibrated": 0.0877,
+      "holdout_f1": 0.0,
+      "holdout_pr_auc": 0.1618,
+      "holdout_roc_auc": 0.651,
+      "roc_auc_over_best_baseline": 0.0659,
+      "validation_roc_auc": 0.6716
+     },
+     "params": {
+      "target": "upgrade",
+      "selected_model": "logistic_regression",
+      "selected_config": "0",
+      "dataset_sha256": "17666a32be6b21cfaab942e822c9192fe0c168af8be1d0c8814430d1726e739c",
+      "n_train": "3600",
+      "n_validation": "1200",
+      "n_holdout": "1200",
+      "selection_source": "validation"
+     }
+    }
+   ],
+   "monitoring": {
+    "score_psi": 0.3547,
+    "score_mean_reference": 0.1773,
+    "score_mean_current": 0.2682,
+    "materially_drifted": [
+     "arrears_count_12m",
+     "late_payments_12m",
+     "price_per_kwh"
+    ]
+   },
+   "eval_summary": "Frozen lifecycle eval (v1, frozen 2026-12-06): 13/13",
+   "eval_detail": [
+    "calibration: 1/1",
+    "churn_model: 1/1",
+    "dataset: 2/2",
+    "experiment: 1/1",
+    "explainability: 1/1",
+    "monitoring: 1/1",
+    "propensity_model: 1/1",
+    "registry: 1/1",
+    "serving: 1/1",
+    "spark_reconciliation: 1/1",
+    "tuning: 1/1",
+    "validation: 1/1"
+   ]
   }
  }
 }

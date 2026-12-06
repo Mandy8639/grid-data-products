@@ -2,3 +2,13 @@ fastapi>=0.110
 uvicorn>=0.29
 pytest>=8.0
 httpx>=0.27
+# Customer Lifecycle Models layer (grid_data_products/lifecycle).
+# Pinned exactly: the frozen eval_lifecycle expectations were measured
+# on these versions, and the serving bundle is a joblib artifact of
+# the same stack.
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+scipy==1.18.1
+mlflow==3.18.0
+joblib==1.6.0

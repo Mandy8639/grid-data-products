@@ -1,0 +1,58 @@
+{
+ "bundle_version": "1",
+ "dataset_sha256": "17666a32be6b21cfaab942e822c9192fe0c168af8be1d0c8814430d1726e739c",
+ "features": [
+  "tenure_months",
+  "monthly_kwh",
+  "monthly_bill_usd",
+  "arrears_count_12m",
+  "late_payments_12m",
+  "service_contacts_6m",
+  "outage_hours_12m",
+  "price_per_kwh",
+  "contract_months_remaining",
+  "usage_trend_pct",
+  "satisfaction_score",
+  "has_solar",
+  "has_ev",
+  "autopay",
+  "paperless",
+  "on_contract",
+  "plan_type",
+  "region"
+ ],
+ "models": {
+  "churned": {
+   "file": "churn_model.joblib",
+   "registered_name": "lifecycle-churn-model",
+   "model_class": "logistic_regression",
+   "params": {
+    "C": 0.2
+   },
+   "holdout_calibrated": {
+    "roc_auc": 0.7424,
+    "pr_auc": 0.4151,
+    "accuracy": 0.8267,
+    "f1": 0.218,
+    "brier": 0.1292
+   }
+  },
+  "upgrade": {
+   "file": "propensity_model.joblib",
+   "registered_name": "lifecycle-propensity-model",
+   "model_class": "logistic_regression",
+   "params": {
+    "C": 0.05
+   },
+   "holdout_calibrated": {
+    "roc_auc": 0.651,
+    "pr_auc": 0.1618,
+    "accuracy": 0.9,
+    "f1": 0.0,
+    "brier": 0.0877
+   }
+  }
+ },
+ "input_contract": "a list of customer feature objects with the fields in `features` (extra fields ignored, missing fields rejected)",
+ "output_contract": "one object per input: {customer_id, model, probability, bundle_version}"
+}

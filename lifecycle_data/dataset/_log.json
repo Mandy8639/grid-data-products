@@ -1,0 +1,35 @@
+[
+ {
+  "version": 1,
+  "operation": "generate",
+  "rows": 6000,
+  "seed": 20261206,
+  "sha256": "17666a32be6b21cfaab942e822c9192fe0c168af8be1d0c8814430d1726e739c",
+  "schema": {
+   "customer_id": "string",
+   "region": "string",
+   "plan_type": "string",
+   "tenure_months": "number",
+   "monthly_kwh": "number",
+   "monthly_bill_usd": "number",
+   "has_solar": "number",
+   "has_ev": "number",
+   "price_per_kwh": "number",
+   "arrears_count_12m": "number",
+   "late_payments_12m": "number",
+   "service_contacts_6m": "number",
+   "outage_hours_12m": "number",
+   "autopay": "number",
+   "paperless": "number",
+   "on_contract": "number",
+   "contract_months_remaining": "number",
+   "usage_trend_pct": "number",
+   "satisfaction_score": "number",
+   "churned": "number",
+   "upgrade": "number",
+   "offer_eligible": "number",
+   "offer_assigned": "number",
+   "split": "string"
+  }
+ }
+]

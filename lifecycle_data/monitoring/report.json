@@ -1,0 +1,59 @@
+{
+ "reference": "dataset v1 holdout split (n=1200)",
+ "current": "new scoring batch (n=1500)",
+ "method": "population stability index, 10 quantile bins from the reference; >0.25 material, 0.1-0.25 watch",
+ "score_psi": 0.3547,
+ "score_mean_reference": 0.1773,
+ "score_mean_current": 0.2682,
+ "features": {
+  "tenure_months": {
+   "psi": 0.014,
+   "drift": "stable"
+  },
+  "monthly_kwh": {
+   "psi": 0.0178,
+   "drift": "stable"
+  },
+  "monthly_bill_usd": {
+   "psi": 0.0833,
+   "drift": "stable"
+  },
+  "arrears_count_12m": {
+   "psi": 1.0577,
+   "drift": "material"
+  },
+  "late_payments_12m": {
+   "psi": 0.7574,
+   "drift": "material"
+  },
+  "service_contacts_6m": {
+   "psi": 0.1225,
+   "drift": "watch"
+  },
+  "outage_hours_12m": {
+   "psi": 0.006,
+   "drift": "stable"
+  },
+  "price_per_kwh": {
+   "psi": 1.0176,
+   "drift": "material"
+  },
+  "contract_months_remaining": {
+   "psi": 0.009,
+   "drift": "stable"
+  },
+  "usage_trend_pct": {
+   "psi": 0.0027,
+   "drift": "stable"
+  },
+  "satisfaction_score": {
+   "psi": 0.0041,
+   "drift": "stable"
+  }
+ },
+ "materially_drifted": [
+  "arrears_count_12m",
+  "late_payments_12m",
+  "price_per_kwh"
+ ]
+}

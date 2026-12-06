@@ -86,6 +86,48 @@ def main() -> None:
                 "reconciliation": spark_data["reconciliation"],
             }
 
+        # ---- lifecycle models (extension 2, additive snapshot key) ----
+        lc_eval_proc = subprocess.run(
+            [sys.executable, "-m", "eval_lifecycle.run_eval"], cwd=ROOT,
+            capture_output=True, text=True
+        )
+        lc_eval_lines = [line.strip() for line in
+                         lc_eval_proc.stdout.splitlines() if line.strip()]
+        lc_results = json.loads(
+            (ROOT / "lifecycle_data" / "results.json").read_text())
+        lc_registry = json.loads(
+            (ROOT / "lifecycle_data" / "registry_summary.json").read_text())
+        lc_monitoring = json.loads(
+            (ROOT / "lifecycle_data" / "monitoring" / "report.json").read_text())
+        lc_targets = {}
+        for target, res in lc_results["targets"].items():
+            lc_targets[target] = {
+                "selected": res["selection"]["selected"],
+                "holdout": res["holdout"]["calibrated_selected"],
+                "calibration": res["calibration"],
+                "hand_rule_roc_auc":
+                    res["baselines_holdout"]["hand_rule"]["roc_auc"],
+                "hand_rule_f1": res["baselines_holdout"]["hand_rule"]["f1"],
+                "margin": res["margins"]["roc_auc_over_best_baseline"],
+                "top_feature": res["explainability"]["top_feature"],
+                "spark_logreg_roc_auc": lc_results["spark_ml"]["targets"]
+                    [target]["logistic_regression"]["holdout_roc_auc"],
+            }
+        lifecycle_summary = {
+            "dataset": lc_results["dataset"],
+            "targets": lc_targets,
+            "experiment": lc_results["experiment"],
+            "registry": lc_registry,
+            "monitoring": {
+                "score_psi": lc_monitoring["score_psi"],
+                "score_mean_reference": lc_monitoring["score_mean_reference"],
+                "score_mean_current": lc_monitoring["score_mean_current"],
+                "materially_drifted": lc_monitoring["materially_drifted"],
+            },
+            "eval_summary": lc_eval_lines[0] if lc_eval_lines else "",
+            "eval_detail": lc_eval_lines[1:],
+        }
+
         extension = {
             "ai_layer": {
                 "chunks_indexed": len(layer.index),
@@ -104,6 +146,7 @@ def main() -> None:
                 "eval_summary": graph_eval_lines[0] if graph_eval_lines else "",
             },
             "spark": spark_summary,
+            "lifecycle": lifecycle_summary,
         }
 
         snapshot = {

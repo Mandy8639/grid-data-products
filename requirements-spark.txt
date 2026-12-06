@@ -1,4 +1,10 @@
-# Spark execution environment for spark/run_spark_pipeline.py.
+# Spark execution environment for spark/run_spark_pipeline.py and
+# spark/run_spark_lifecycle.py.
 # Kept separate from requirements.txt: the platform itself never imports
 # Spark. Also needs a JRE/JDK 17 (JAVA_HOME) - PySpark bundles no JVM.
+# numpy is required by pyspark.ml (the lifecycle models run), and
+# setuptools provides the distutils shim pyspark.ml imports on
+# Python 3.12+.
 pyspark==3.5.3
+numpy>=2.0
+setuptools>=70

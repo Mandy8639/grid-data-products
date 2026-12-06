@@ -129,6 +129,54 @@ running and refuses a modified file):
 Actions runs the same gate. The retrieval layer's lifecycle registry entry
 (`registry/ai_registry.json`) records its 25/25 score and `promoted` state.
 
+## Customer Lifecycle Models — second extension (NRG build)
+
+A classical-ML layer on the same platform discipline, aimed at a retail-energy
+**Customer Lifecycle Optimization** brief. The operating form is Spark + MLflow + a model
+registry — the shape of a managed lakehouse ML workflow — implemented locally; nothing here
+runs on, or claims to be, a managed cloud platform.
+
+- **Frozen customer dataset as a gold product** (`lifecycle_data/dataset/v0001/`): 6,000
+  synthetic retail-energy customers from a seeded, stdlib-only generative process —
+  byte-identical regeneration, sha256-locked. Tenure, usage, billing, arrears, service
+  contacts, plan type, contract position; churn prevalence 18.0%, upgrade prevalence 10.45%.
+  A stratified 60/20/20 split is frozen into the product's `split` column so the
+  scikit-learn and Spark ML runs use *identical* rows.
+- **Churn + propensity models** (`grid_data_products/lifecycle/`): a 7-configuration grid
+  per target fitted on train and selected on **validation only**; the holdout is scored
+  exactly once. Churn: logistic regression (C=0.2), holdout **AUC 0.7424**. Propensity:
+  logistic regression (C=0.05), holdout **AUC 0.6510**. Honest baselines beside both: the
+  churn hand rule reaches AUC 0.7214 — the model's margin is a thin **+0.021** — and the
+  hand rule's F1 (0.4105) **beats** the model's F1 at the 0.5 threshold (0.2180); the
+  calibrated propensity model's F1 at 0.5 is **0.0** (it ranks, but at a 10% base rate it
+  almost never crosses 0.5, and its raw accuracy is below the majority baseline's). All of
+  that is in `lifecycle_data/results.json`, unmassaged.
+- **Calibration measured both ways**: churn Brier 0.1297 → 0.1292, ECE 0.0224 → 0.0194;
+  propensity Brier 0.0880 → 0.0877 but ECE 0.0110 → 0.0175 — slightly worse, reported as-is.
+- **Explainability checked against ground truth**: permutation importance on validation
+  finds the planted drivers — arrears first for churn, EV ownership first for propensity.
+- **PySpark ML, executed and reconciled** (`spark/run_spark_lifecycle.py`): Spark ML
+  logistic regression and GBT on the identical frozen splits — churn AUC 0.7427 / 0.7139,
+  propensity 0.6471 / 0.6189, each within 0.017 of the scikit-learn default-config anchors.
+  A local Spark session, not a cloud workspace run.
+- **MLflow registry**: both chosen models logged and registered in a local file store
+  (`lifecycle-churn-model` v1, `lifecycle-propensity-model` v1, read back in
+  `lifecycle_data/registry_summary.json`).
+- **Serving + monitoring**: the exact evaluated pipelines packaged as a versioned bundle
+  (`lifecycle_data/serving/v1/`) behind `POST /lifecycle/score`; a drift report
+  (`lifecycle_data/monitoring/`) flags a planted harsher-season batch — arrears PSI 1.06,
+  price PSI 1.02, score PSI 0.35.
+- **Retention-offer A/B worked example**: the dataset embeds a randomised trial over
+  4,197 eligible customers. Retention 74.76% control vs 79.26% treatment — **+4.49pp, 95%
+  CI [+1.95, +7.03]pp, p=0.000541**, Cohen's h 0.107, achieved power 0.93 against a
+  pre-stated plan (1,749/arm for a 4pp lift). Significant — and reported with the same
+  machinery that reported a null in the care-agent pack.
+- **Frozen eval** `eval_lifecycle/` (v1, 2026-12-06, hash-locked): **13/13** — dataset
+  lock, prevalence, split stratification, selection discipline, both models' holdout
+  metrics (including the two unflattering frozen facts above), calibration, explainability,
+  Spark reconciliation, registry round-trip, serving, monitoring, and the trial analysis.
+  The CI gate now runs all four frozen suites.
+
 ## Executed PySpark — reconciled, not just written
 
 `spark/run_spark_pipeline.py` runs the notebook's pipeline logic on a real local Spark
@@ -140,7 +188,7 @@ the notebook filters bronze to the batch day first, so the 5 late arrivals are e
 upstream instead of quarantined (34 + 5 = 39). This is a **local** Spark run — see the
 honesty notes.
 
-## Tests — 85 passing
+## Tests — 93 passing
 
 `.venv/bin/python -m pytest tests/ -q` — generator determinism and defect-manifest exactness,
 lakehouse versioning/schema enforcement, every gate type, the catalog access matrix, the full
@@ -157,7 +205,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m uvicorn grid_data_products.api:app --port 8000     # API + triage queue + /ai/ask + /graph/*
 .venv/bin/python -m eval.run_eval                                      # frozen eval
 .venv/bin/python scripts/export_snapshot.py                            # regenerate the demo snapshot
-bash scripts/ci_gate.sh                                                # tests + all three frozen evals
+bash scripts/ci_gate.sh                                                # tests + all four frozen evals
 # Executed PySpark (separate env; needs JAVA_HOME pointing at a JRE/JDK 17):
 python3 -m venv .venv-spark && .venv-spark/bin/pip install -r requirements-spark.txt
 JAVA_HOME=<jre17> .venv-spark/bin/python spark/run_spark_pipeline.py   # writes spark/results.json

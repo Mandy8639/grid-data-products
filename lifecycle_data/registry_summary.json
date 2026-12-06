@@ -1,0 +1,52 @@
+[
+ {
+  "name": "lifecycle-churn-model",
+  "version": "1",
+  "status": "READY",
+  "run_id": "afd65656bbe943d5a0aa91b24770ad98",
+  "metrics": {
+   "brier_before_calibration": 0.1297,
+   "holdout_brier_calibrated": 0.1292,
+   "holdout_f1": 0.218,
+   "holdout_pr_auc": 0.4151,
+   "holdout_roc_auc": 0.7424,
+   "roc_auc_over_best_baseline": 0.021,
+   "validation_roc_auc": 0.75
+  },
+  "params": {
+   "target": "churned",
+   "selected_model": "logistic_regression",
+   "selected_config": "1",
+   "dataset_sha256": "17666a32be6b21cfaab942e822c9192fe0c168af8be1d0c8814430d1726e739c",
+   "n_train": "3600",
+   "n_validation": "1200",
+   "n_holdout": "1200",
+   "selection_source": "validation"
+  }
+ },
+ {
+  "name": "lifecycle-propensity-model",
+  "version": "1",
+  "status": "READY",
+  "run_id": "cedd4dfbd95245f2a95457be487bea9f",
+  "metrics": {
+   "brier_before_calibration": 0.088,
+   "holdout_brier_calibrated": 0.0877,
+   "holdout_f1": 0.0,
+   "holdout_pr_auc": 0.1618,
+   "holdout_roc_auc": 0.651,
+   "roc_auc_over_best_baseline": 0.0659,
+   "validation_roc_auc": 0.6716
+  },
+  "params": {
+   "target": "upgrade",
+   "selected_model": "logistic_regression",
+   "selected_config": "0",
+   "dataset_sha256": "17666a32be6b21cfaab942e822c9192fe0c168af8be1d0c8814430d1726e739c",
+   "n_train": "3600",
+   "n_validation": "1200",
+   "n_holdout": "1200",
+   "selection_source": "validation"
+  }
+ }
+]

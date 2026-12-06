@@ -9,6 +9,7 @@ audit trail are restricted to engineers and stewards.
 
 from __future__ import annotations
 
+import json
 import os
 from datetime import date
 from pathlib import Path
@@ -28,6 +29,11 @@ CONTRACTS_DIR = Path(__file__).resolve().parent.parent / "contracts"
 
 class AskRequest(BaseModel):
     question: str
+
+
+class LifecycleScoreRequest(BaseModel):
+    model: str = "churned"
+    customers: list[dict]
 BATCHES = {
     "batch_clean": (generate.batch_clean, date(2026, 11, 30)),
     "batch_defect": (generate.batch_defect, date(2026, 12, 1)),
@@ -200,6 +206,45 @@ def create_app(root: str | None = None, bootstrap: bool = True) -> FastAPI:
             denied(exc)
         rows = pipeline.lakehouse.read("silver", "meter_readings_quarantine")
         return ai_layer().graph.impact_of_quarantine(rows)
+
+    # -- customer lifecycle models (extension) ---------------------------
+    @app.get("/lifecycle/models")
+    def lifecycle_models():
+        """The registered lifecycle models and the serving bundle."""
+        from .lifecycle import serving as lc_serving
+        from .lifecycle import tracking as lc_tracking
+
+        summary = []
+        if lc_tracking.SUMMARY_PATH.exists():
+            summary = json.loads(lc_tracking.SUMMARY_PATH.read_text())
+        return {"bundle": lc_serving.load_manifest(),
+                "registry": summary}
+
+    @app.post("/lifecycle/score")
+    def lifecycle_score(req: LifecycleScoreRequest):
+        """Batch-score customer feature rows with a bundled model."""
+        from .lifecycle import serving as lc_serving
+
+        try:
+            scores = lc_serving.score(lc_serving.BUNDLE_DIR, req.model,
+                                      req.customers)
+        except KeyError:
+            raise HTTPException(status_code=404,
+                                detail=f"unknown model: {req.model}")
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        return {"model": req.model, "scored": len(scores), "scores": scores}
+
+    @app.get("/lifecycle/monitoring")
+    def lifecycle_monitoring():
+        """The committed drift report for the lifecycle models."""
+        from .lifecycle import serving as lc_serving
+
+        path = lc_serving.MONITORING_DIR / "report.json"
+        if not path.exists():
+            raise HTTPException(status_code=409,
+                                detail="monitoring report not built yet")
+        return json.loads(path.read_text())
 
     @app.post("/triage/{triage_id}/approve")
     def approve(triage_id: str, x_role: str | None = Header(default=None)):
