@@ -53,7 +53,10 @@
        session and reconciled against this engine. <b>Second extension:</b> a customer lifecycle
        models layer &mdash; churn and propensity models over a frozen synthetic retail-energy
        customer book, with an MLflow registry, batch scoring, drift monitoring, and a randomised
-       retention-offer trial.</p>
+       retention-offer trial. <b>Third extension:</b> an SPO (System Planning &amp; Operations) analytics
+       layer &mdash; gated feeder-load forecasting and transformer failure-risk models with an experiment log
+       and a promotion registry, a simulated AMI stream with exactly-once processing and late-record
+       restatement, and an automated report pack with a deterministic ranked feeder-intervention list.</p>
     <p><span class="badge">SYNTHETIC DATA</span> Static snapshot of a real pipeline run &mdash; no server.
        <a href="https://github.com/Mandy8639/grid-data-products">Source on GitHub</a></p>
   </div>
@@ -125,6 +128,17 @@
     <p id="lc-experiment"></p>
     <p id="lc-monitoring"></p>
     <p id="lc-eval"></p>
+  </section>
+
+  <section class="card">
+    <h2>SPO analytics &mdash; gated ML lifecycle, simulated stream, automated report pack</h2>
+    <p id="spo-note"></p>
+    <table id="spo-models"><thead><tr><th>Model family</th><th>Promoted (validation-selected)</th><th>Holdout metric</th><th>Baseline</th><th>Gate</th><th>Degraded candidate</th></tr></thead><tbody></tbody></table>
+    <p id="spo-sample"></p>
+    <p id="spo-stream"></p>
+    <h3>Ranked feeder interventions (deterministic rule: 0.5&middot;growth + 0.3&middot;risk + 0.2&middot;outage)</h3>
+    <table id="spo-ranked"><thead><tr><th>Rank</th><th>Feeder</th><th>Score</th><th>Peak growth</th><th>Max transformer risk</th><th>Outage customer-minutes</th></tr></thead><tbody></tbody></table>
+    <p id="spo-eval"></p>
   </section>
 
   <section class="card">
@@ -272,6 +286,47 @@ fetch("snapshot.json").then(r => r.json()).then(s => {
       document.getElementById("lc-eval").innerHTML =
         `<b>Frozen eval:</b> ${lc.eval_summary} — dataset lock, tuning discipline, calibration, explainability vs the planted drivers, Spark reconciliation, registry round-trip, serving and monitoring cases, hash-locked. ` +
         `Registry: ${lc.registry.map(r => `<code>${r.name}</code> v${r.version} (${r.status})`).join(", ")}.`;
+    }
+
+    const spo = ext.spo;
+    if (spo) {
+      document.getElementById("spo-note").textContent =
+        `A third extension: the utility-analytics layer a System Planning & Operations team runs on this ` +
+        `same synthetic grid. Two model families are trained with validation-only selection, logged as ` +
+        `experiments, and promoted only if a registry gate passes on a frozen holdout; deliberately ` +
+        `degraded candidates (shuffled targets / labels) are run through the same gate and refused, on the record.`;
+      const fm = spo.forecast.metrics, fs = spo.forecast.selection.selected;
+      const rm = spo.risk.metrics, rs = spo.risk.selection.selected;
+      const famRow = (name, sel, met, base, gate, deg) =>
+        `<tr><td>${name}</td><td>${sel}</td><td>${met}</td><td>${base}</td>` +
+        `<td class="${gate.decision === "promoted" ? "pass" : "fail"}">${gate.decision.toUpperCase()}</td>` +
+        `<td class="${deg.decision === "rejected" ? "pass" : "fail"}">${deg.decision} (${deg.rejection_reasons.join(", ")})</td></tr>`;
+      document.querySelector("#spo-models tbody").innerHTML = [
+        famRow("Feeder-load forecast (day-ahead hourly)", fs,
+          `MAPE ${fm[fs].mape}`, `seasonal-naive MAPE ${fm.seasonal_naive.mape}, naive ${fm.naive.mape}`,
+          spo.forecast.gate, spo.forecast.degraded_gate),
+        famRow("Transformer failure risk (12-month)", rs,
+          `AUC ${rm[rs].roc_auc}`, `age-only AUC ${rm.age_only_baseline.roc_auc}`,
+          spo.risk.gate, spo.risk.degraded_gate),
+      ].join("");
+      const smp = spo.forecast_sample;
+      document.getElementById("spo-sample").innerHTML =
+        `<b>Served forecast sample:</b> feeder <code>${smp.feeder_id}</code>, ${smp.date} &mdash; peak predicted ` +
+        `${Math.max(...smp.predicted_kw).toLocaleString()} kW vs peak actual ${Math.max(...smp.actual_kw).toLocaleString()} kW ` +
+        `(the promoted model serves day-ahead hourly predictions through the platform API).`;
+      const st = spo.stream;
+      document.getElementById("spo-stream").innerHTML =
+        `<b>Simulated AMI stream:</b> ${st.received.toLocaleString()} deliveries received &rarr; ${st.accepted.toLocaleString()} accepted, ` +
+        `${st.duplicates} exact duplicates dropped by event-id dedupe (exactly-once), ${st.restatements} late records restated ` +
+        `aggregates past the watermark instead of being silently dropped. Final aggregates match a from-scratch recompute exactly. ` +
+        `The stream is an in-process simulation &mdash; no Kafka or other broker is used or claimed.`;
+      document.querySelector("#spo-ranked tbody").innerHTML = spo.report.interventions.map(r =>
+        `<tr><td>${r.rank}</td><td><code>${r.feeder_id}</code></td><td>${r.score}</td>` +
+        `<td>${(r.growth * 100).toFixed(1)}%</td><td>${r.risk_max}</td>` +
+        `<td>${Math.round(r.outage_customer_minutes).toLocaleString()}</td></tr>`).join("");
+      document.getElementById("spo-eval").innerHTML =
+        `<b>Frozen eval:</b> ${spo.eval_summary} — forecast vs baselines, registry refusal of degraded candidates, API reproduction &amp; latency, exactly-once under duplicates, restatement correctness, report reconciliation and ranked-list rule fidelity (the last two recomputed independently in the eval runner), hash-locked. ` +
+        `Honest limits: all data is synthetic; this is project work, not production-ML tenure; no Java/C++, no RPA platform, no TensorFlow, no Kafka anywhere in this layer.`;
     }
   }
 }).catch(e => {

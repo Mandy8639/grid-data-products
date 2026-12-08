@@ -34,6 +34,11 @@ class AskRequest(BaseModel):
 class LifecycleScoreRequest(BaseModel):
     model: str = "churned"
     customers: list[dict]
+
+
+class SpoForecastRequest(BaseModel):
+    feeder_id: str
+    date: str
 BATCHES = {
     "batch_clean": (generate.batch_clean, date(2026, 11, 30)),
     "batch_defect": (generate.batch_defect, date(2026, 12, 1)),
@@ -244,6 +249,71 @@ def create_app(root: str | None = None, bootstrap: bool = True) -> FastAPI:
         if not path.exists():
             raise HTTPException(status_code=409,
                                 detail="monitoring report not built yet")
+        return json.loads(path.read_text())
+
+    # -- SPO analytics layer (extension 3) -------------------------------
+    @app.get("/spo/models")
+    def spo_models():
+        """The SPO registry state and the promoted serving bundle."""
+        from .spo import serving as spo_serving
+
+        try:
+            manifest = spo_serving.load_manifest()
+        except FileNotFoundError:
+            raise HTTPException(status_code=409,
+                                detail="SPO layer not built yet")
+        reg_path = spo_serving.ROOT / "spo_data" / "registry.json"
+        registry = (json.loads(reg_path.read_text())
+                    if reg_path.exists() else {})
+        return {"bundle": manifest, "registry": registry}
+
+    @app.post("/spo/forecast")
+    def spo_forecast(req: SpoForecastRequest):
+        """Day-ahead hourly forecast from the promoted forecast model."""
+        from .spo import serving as spo_serving
+
+        try:
+            return spo_serving.forecast(spo_serving.BUNDLE_DIR,
+                                        req.feeder_id, req.date)
+        except FileNotFoundError:
+            raise HTTPException(status_code=409,
+                                detail="SPO layer not built yet")
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+
+    @app.get("/spo/risk")
+    def spo_risk():
+        """Promoted risk model metrics + highest-risk transformers."""
+        from .spo import serving as spo_serving
+
+        path = spo_serving.ROOT / "spo_data" / "summary.json"
+        if not path.exists():
+            raise HTTPException(status_code=409,
+                                detail="SPO layer not built yet")
+        summary = json.loads(path.read_text())
+        return {"model": summary["report"]["risk"],
+                "selection": summary["risk"]["selection"]}
+
+    @app.get("/spo/stream")
+    def spo_stream():
+        """Simulated-stream ingestion outcome from the build run."""
+        from .spo import serving as spo_serving
+
+        path = spo_serving.ROOT / "spo_data" / "summary.json"
+        if not path.exists():
+            raise HTTPException(status_code=409,
+                                detail="SPO layer not built yet")
+        return json.loads(path.read_text())["stream"]
+
+    @app.get("/spo/report")
+    def spo_report():
+        """The automated SPO report pack, incl. ranked interventions."""
+        from .spo import serving as spo_serving
+
+        path = spo_serving.ROOT / "spo_data" / "report.json"
+        if not path.exists():
+            raise HTTPException(status_code=409,
+                                detail="SPO layer not built yet")
         return json.loads(path.read_text())
 
     @app.post("/triage/{triage_id}/approve")

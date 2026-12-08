@@ -1,0 +1,132 @@
+{
+ "models": {
+  "forecast": {
+   "promoted": {
+    "candidate": "ridge",
+    "run_id": "spo-forecast-001",
+    "version": 1
+   },
+   "versions": [
+    {
+     "candidate": "ridge",
+     "decision": "promoted",
+     "gate_checks": [
+      {
+       "actual": 0.02841,
+       "name": "mape_within_cap",
+       "passed": true,
+       "threshold": 0.1
+      },
+      {
+       "actual": 0.21597,
+       "name": "improvement_vs_seasonal_naive",
+       "passed": true,
+       "threshold": 0.08
+      }
+     ],
+     "metrics": {
+      "mape": 0.02841,
+      "n_holdout": 3888,
+      "rmse": 59.618817
+     },
+     "rejection_reasons": [],
+     "run_id": "spo-forecast-001",
+     "version": 1
+    },
+    {
+     "candidate": "ridge_degraded",
+     "decision": "rejected",
+     "gate_checks": [
+      {
+       "actual": 0.191785,
+       "name": "mape_within_cap",
+       "passed": false,
+       "threshold": 0.1
+      },
+      {
+       "actual": -4.292624,
+       "name": "improvement_vs_seasonal_naive",
+       "passed": false,
+       "threshold": 0.08
+      }
+     ],
+     "metrics": {
+      "mape": 0.191785,
+      "n_holdout": 3888,
+      "rmse": 366.315892
+     },
+     "rejection_reasons": [
+      "mape_within_cap",
+      "improvement_vs_seasonal_naive"
+     ],
+     "run_id": "spo-forecast-002",
+     "version": 2
+    }
+   ]
+  },
+  "risk": {
+   "promoted": {
+    "candidate": "logistic",
+    "run_id": "spo-risk-003",
+    "version": 1
+   },
+   "versions": [
+    {
+     "candidate": "logistic",
+     "decision": "promoted",
+     "gate_checks": [
+      {
+       "actual": 0.818093,
+       "name": "roc_auc_floor",
+       "passed": true,
+       "threshold": 0.72
+      },
+      {
+       "actual": 0.033497,
+       "name": "margin_over_age_baseline",
+       "passed": true,
+       "threshold": 0.03
+      }
+     ],
+     "metrics": {
+      "n_holdout": 576,
+      "prevalence_holdout": 0.175347,
+      "roc_auc": 0.818093
+     },
+     "rejection_reasons": [],
+     "run_id": "spo-risk-003",
+     "version": 1
+    },
+    {
+     "candidate": "hist_gb_degraded",
+     "decision": "rejected",
+     "gate_checks": [
+      {
+       "actual": 0.290818,
+       "name": "roc_auc_floor",
+       "passed": false,
+       "threshold": 0.72
+      },
+      {
+       "actual": -0.493778,
+       "name": "margin_over_age_baseline",
+       "passed": false,
+       "threshold": 0.03
+      }
+     ],
+     "metrics": {
+      "n_holdout": 576,
+      "prevalence_holdout": 0.175347,
+      "roc_auc": 0.290818
+     },
+     "rejection_reasons": [
+      "roc_auc_floor",
+      "margin_over_age_baseline"
+     ],
+     "run_id": "spo-risk-004",
+     "version": 2
+    }
+   ]
+  }
+ }
+}

@@ -177,6 +177,57 @@ runs on, or claims to be, a managed cloud platform.
   Spark reconciliation, registry round-trip, serving, monitoring, and the trial analysis.
   The CI gate now runs all four frozen suites.
 
+## SPO Analytics — third extension (Entergy build)
+
+A utility-analytics layer in the shape of a System Planning & Operations (SPO) team's
+work — classic production-ML plumbing, dashboards/reporting and data integration on the
+same synthetic grid. **Synthetic-data project work**, built to the platform's discipline:
+frozen evals first, a registry gate that can refuse, and honest non-coverage stated below.
+
+- **Gated ML model lifecycle** (`grid_data_products/spo/`): two model families over
+  deterministic synthetic series consistent with the platform's grid (60 days of hourly
+  feeder load; transformer inspection snapshots with a planted failure model).
+  - *Feeder-load forecasting* (day-ahead hourly): ridge regression selected on a
+    validation slice beat gradient boosting there; frozen-holdout **MAPE 0.0284** vs
+    seasonal-naive 0.0362 and naive 0.0478 — a **21.6% improvement** over seasonal-naive.
+  - *Transformer failure-risk* (12-month): logistic regression selected on validation;
+    frozen-holdout **AUC 0.8181** vs an age-only baseline at 0.7846 — a margin of
+    **+0.0335** against a 0.03 gate. That margin is thin and is reported as measured,
+    not rounded up; the gradient-boosting candidate lost validation selection for both
+    families (validation AUC 0.5841 vs logistic 0.7918 on risk) and that loss is in the
+    experiment log, not hidden.
+  - *Experiment log + gated registry* (`spo_data/experiments.jsonl`,
+    `spo_data/registry.json`): every run is logged; promotion requires the frozen gate
+    (forecast MAPE ≤ 0.10 **and** ≥8% over seasonal-naive; risk AUC ≥ 0.72 **and**
+    ≥ +0.03 over age-only). Deliberately degraded candidates — shuffled targets for the
+    forecast, shuffled labels for risk — are run through the same gate and **rejected**
+    on both checks, on the record. Promoted models are served as a versioned joblib
+    bundle via `GET /spo/models`, `POST /spo/forecast`, `GET /spo/risk`.
+- **Streaming-ingestion slice** (`spo/streaming.py`): a simulated AMI meter stream —
+  5,355 deliveries of 5,184 base events with planted exact duplicates and late arrivals.
+  Event-id dedupe gives exactly-once aggregates (**171 duplicates dropped**); the 25
+  records arriving after the watermark **restate** the affected (feeder, interval)
+  aggregates instead of being silently dropped, and final aggregates match a
+  from-scratch recompute of the true event set exactly. The stream is an **in-process
+  simulation — no Kafka** or any other broker is used or claimed.
+- **Automated reporting pack** (`spo/reporting.py`, `spo_data/report.json` + `.md`):
+  scheduled-style report generation whose every figure reconciles against source data,
+  plus a **deterministic rule-based** ranked feeder-intervention list
+  (score = 0.5·peak-growth + 0.3·max transformer risk + 0.2·outage customer-minutes,
+  each normalised) — a stated rule, labelled as such, not an optimisation. Top-ranked:
+  SUB-03-F3 (0.8463). Served at `GET /spo/report`; stream outcome at `GET /spo/stream`.
+- **Frozen eval** `eval_spo/` (v1, 2026-12-08, hash-locked): **7/7** — forecast vs
+  baselines, registry refusal of the degraded candidates with the exact frozen reasons,
+  API metric reproduction + latency, exactly-once under duplicate delivery,
+  late-record restatement correctness, report reconciliation, and ranked-list rule
+  fidelity. The last two recompute expectations with an independent implementation
+  inside the eval runner, so the report cannot grade its own homework. The CI gate
+  now runs all five frozen suites.
+- **Honest non-coverage for this layer:** no Java or C++ (Python only), no RPA
+  platform, no TensorFlow, no Kafka, no production-ML tenure — the models are
+  project-level scikit-learn on synthetic data, and the "stream" never leaves the
+  process. Nothing about this extension claims utility-industry employment.
+
 ## Executed PySpark — reconciled, not just written
 
 `spark/run_spark_pipeline.py` runs the notebook's pipeline logic on a real local Spark
@@ -188,14 +239,16 @@ the notebook filters bronze to the batch day first, so the 5 late arrivals are e
 upstream instead of quarantined (34 + 5 = 39). This is a **local** Spark run — see the
 honesty notes.
 
-## Tests — 93 passing
+## Tests — 104 passing
 
 `.venv/bin/python -m pytest tests/ -q` — generator determinism and defect-manifest exactness,
 lakehouse versioning/schema enforcement, every gate type, the catalog access matrix, the full
 pipeline story (publish → hold → approve → republish), the triage classifier, and the API
-surface including its 403s — plus the extension: embeddings/index behaviour, graph queries,
+surface including its 403s — plus the extensions: embeddings/index behaviour, graph queries,
 RAG grounding/abstention/injection resistance, the registry promotion rule, the new API
-endpoints, and the committed Spark results.
+endpoints, the committed Spark results, and the SPO layer (data determinism, origin-safe
+forecast features, registry gate promotion/refusal, exactly-once streaming with restatement,
+ranked-list rule, and the `/spo/*` endpoints).
 
 ## Run it
 
@@ -205,7 +258,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m uvicorn grid_data_products.api:app --port 8000     # API + triage queue + /ai/ask + /graph/*
 .venv/bin/python -m eval.run_eval                                      # frozen eval
 .venv/bin/python scripts/export_snapshot.py                            # regenerate the demo snapshot
-bash scripts/ci_gate.sh                                                # tests + all four frozen evals
+bash scripts/ci_gate.sh                                                # tests + all five frozen evals
 # Executed PySpark (separate env; needs JAVA_HOME pointing at a JRE/JDK 17):
 python3 -m venv .venv-spark && .venv-spark/bin/pip install -r requirements-spark.txt
 JAVA_HOME=<jre17> .venv-spark/bin/python spark/run_spark_pipeline.py   # writes spark/results.json

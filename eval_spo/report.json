@@ -1,0 +1,30 @@
+{
+ "suite": "spo",
+ "version": "v1",
+ "frozen": "2026-12-08",
+ "passed": 7,
+ "total": 7,
+ "per_category": {
+  "forecast": {
+   "passed": 1,
+   "total": 1
+  },
+  "registry": {
+   "passed": 1,
+   "total": 1
+  },
+  "reporting": {
+   "passed": 2,
+   "total": 2
+  },
+  "serving": {
+   "passed": 1,
+   "total": 1
+  },
+  "streaming": {
+   "passed": 2,
+   "total": 2
+  }
+ },
+ "failures": []
+}

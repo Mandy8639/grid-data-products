@@ -128,6 +128,37 @@ def main() -> None:
             "eval_detail": lc_eval_lines[1:],
         }
 
+        # ---- SPO analytics layer (extension 3, additive snapshot key) ----
+        spo_eval_proc = subprocess.run(
+            [sys.executable, "-m", "eval_spo.run_eval"], cwd=ROOT,
+            capture_output=True, text=True
+        )
+        spo_eval_lines = [line.strip() for line in
+                          spo_eval_proc.stdout.splitlines() if line.strip()]
+        spo_summary = json.loads((ROOT / "spo_data" / "summary.json").read_text())
+        spo_registry = json.loads((ROOT / "spo_data" / "registry.json").read_text())
+        spo_report = json.loads((ROOT / "spo_data" / "report.json").read_text())
+        spo_summary_block = {
+            "forecast": {
+                "selection": spo_summary["forecast"]["selection"],
+                "metrics": spo_summary["forecast"]["metrics"],
+                "gate": spo_summary["forecast"]["gate"],
+                "degraded_gate": spo_summary["forecast"]["degraded_gate"],
+            },
+            "risk": {
+                "selection": spo_summary["risk"]["selection"],
+                "metrics": spo_summary["risk"]["metrics"],
+                "gate": spo_summary["risk"]["gate"],
+                "degraded_gate": spo_summary["risk"]["degraded_gate"],
+            },
+            "stream": spo_summary["stream"],
+            "forecast_sample": spo_summary["forecast_sample"],
+            "registry": spo_registry,
+            "report": spo_report,
+            "eval_summary": spo_eval_lines[0] if spo_eval_lines else "",
+            "eval_detail": spo_eval_lines[1:],
+        }
+
         extension = {
             "ai_layer": {
                 "chunks_indexed": len(layer.index),
@@ -147,6 +178,7 @@ def main() -> None:
             },
             "spark": spark_summary,
             "lifecycle": lifecycle_summary,
+            "spo": spo_summary_block,
         }
 
         snapshot = {

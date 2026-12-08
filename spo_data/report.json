@@ -1,0 +1,228 @@
+{
+ "forecast": {
+  "candidate": "ridge",
+  "mape": 0.02841032083117069,
+  "naive_mape": 0.04776685912064925,
+  "rmse": 59.61881712426617,
+  "seasonal_naive_mape": 0.03623628363297944
+ },
+ "interventions": [
+  {
+   "feeder_id": "SUB-03-F3",
+   "growth": 0.048692,
+   "growth_norm": 0.875832,
+   "outage_customer_minutes": 4500.0,
+   "outage_norm": 1.0,
+   "rank": 1,
+   "risk_max": 0.694742,
+   "score": 0.846339
+  },
+  {
+   "feeder_id": "SUB-03-F2",
+   "growth": 0.055595,
+   "growth_norm": 1.0,
+   "outage_customer_minutes": 2130.0,
+   "outage_norm": 0.473333,
+   "rank": 2,
+   "risk_max": 0.816685,
+   "score": 0.839672
+  },
+  {
+   "feeder_id": "SUB-01-F3",
+   "growth": 0.051786,
+   "growth_norm": 0.931485,
+   "outage_customer_minutes": 2920.0,
+   "outage_norm": 0.648889,
+   "rank": 3,
+   "risk_max": 0.390756,
+   "score": 0.712747
+  },
+  {
+   "feeder_id": "SUB-02-F1",
+   "growth": 0.04561,
+   "growth_norm": 0.820393,
+   "outage_customer_minutes": 2370.0,
+   "outage_norm": 0.526667,
+   "rank": 4,
+   "risk_max": 0.616144,
+   "score": 0.700373
+  },
+  {
+   "feeder_id": "SUB-01-F1",
+   "growth": 0.045705,
+   "growth_norm": 0.822101,
+   "outage_customer_minutes": 1950.0,
+   "outage_norm": 0.433333,
+   "rank": 5,
+   "risk_max": 0.533997,
+   "score": 0.657916
+  },
+  {
+   "feeder_id": "SUB-02-F3",
+   "growth": 0.04185,
+   "growth_norm": 0.752757,
+   "outage_customer_minutes": 1800.0,
+   "outage_norm": 0.4,
+   "rank": 6,
+   "risk_max": 0.518088,
+   "score": 0.611805
+  },
+  {
+   "feeder_id": "SUB-03-F1",
+   "growth": 0.04398,
+   "growth_norm": 0.79107,
+   "outage_customer_minutes": 3005.0,
+   "outage_norm": 0.667778,
+   "rank": 7,
+   "risk_max": 0.148503,
+   "score": 0.573642
+  },
+  {
+   "feeder_id": "SUB-02-F2",
+   "growth": 0.045149,
+   "growth_norm": 0.812108,
+   "outage_customer_minutes": 0.0,
+   "outage_norm": 0.0,
+   "rank": 8,
+   "risk_max": 0.515648,
+   "score": 0.560748
+  },
+  {
+   "feeder_id": "SUB-01-F2",
+   "growth": 0.033759,
+   "growth_norm": 0.607233,
+   "outage_customer_minutes": 0.0,
+   "outage_norm": 0.0,
+   "rank": 9,
+   "risk_max": 0.413988,
+   "score": 0.427813
+  }
+ ],
+ "load_summary": [
+  {
+   "feeder_id": "SUB-01-F1",
+   "growth": 0.045705,
+   "growth_norm": 0.822101,
+   "outage_customer_minutes": 1950.0,
+   "outage_norm": 0.433333,
+   "risk_max": 0.533997
+  },
+  {
+   "feeder_id": "SUB-01-F2",
+   "growth": 0.033759,
+   "growth_norm": 0.607233,
+   "outage_customer_minutes": 0.0,
+   "outage_norm": 0.0,
+   "risk_max": 0.413988
+  },
+  {
+   "feeder_id": "SUB-01-F3",
+   "growth": 0.051786,
+   "growth_norm": 0.931485,
+   "outage_customer_minutes": 2920.0,
+   "outage_norm": 0.648889,
+   "risk_max": 0.390756
+  },
+  {
+   "feeder_id": "SUB-02-F1",
+   "growth": 0.04561,
+   "growth_norm": 0.820393,
+   "outage_customer_minutes": 2370.0,
+   "outage_norm": 0.526667,
+   "risk_max": 0.616144
+  },
+  {
+   "feeder_id": "SUB-02-F2",
+   "growth": 0.045149,
+   "growth_norm": 0.812108,
+   "outage_customer_minutes": 0.0,
+   "outage_norm": 0.0,
+   "risk_max": 0.515648
+  },
+  {
+   "feeder_id": "SUB-02-F3",
+   "growth": 0.04185,
+   "growth_norm": 0.752757,
+   "outage_customer_minutes": 1800.0,
+   "outage_norm": 0.4,
+   "risk_max": 0.518088
+  },
+  {
+   "feeder_id": "SUB-03-F1",
+   "growth": 0.04398,
+   "growth_norm": 0.79107,
+   "outage_customer_minutes": 3005.0,
+   "outage_norm": 0.667778,
+   "risk_max": 0.148503
+  },
+  {
+   "feeder_id": "SUB-03-F2",
+   "growth": 0.055595,
+   "growth_norm": 1.0,
+   "outage_customer_minutes": 2130.0,
+   "outage_norm": 0.473333,
+   "risk_max": 0.816685
+  },
+  {
+   "feeder_id": "SUB-03-F3",
+   "growth": 0.048692,
+   "growth_norm": 0.875832,
+   "outage_customer_minutes": 4500.0,
+   "outage_norm": 1.0,
+   "risk_max": 0.694742
+  }
+ ],
+ "risk": {
+  "age_baseline_roc_auc": 0.7845961438249087,
+  "candidate": "logistic",
+  "prevalence_holdout": 0.1753472222222222,
+  "roc_auc": 0.8180927566440854,
+  "top_transformers": [
+   {
+    "feeder_id": "SUB-03-F2",
+    "risk": 0.816685,
+    "transformer_id": "SUB-03-F2-T1"
+   },
+   {
+    "feeder_id": "SUB-03-F3",
+    "risk": 0.694742,
+    "transformer_id": "SUB-03-F3-T1"
+   },
+   {
+    "feeder_id": "SUB-02-F1",
+    "risk": 0.616144,
+    "transformer_id": "SUB-02-F1-T1"
+   },
+   {
+    "feeder_id": "SUB-03-F2",
+    "risk": 0.573715,
+    "transformer_id": "SUB-03-F2-T4"
+   },
+   {
+    "feeder_id": "SUB-01-F1",
+    "risk": 0.533997,
+    "transformer_id": "SUB-01-F1-T2"
+   }
+  ]
+ },
+ "rule": "score = 0.5*growth_norm + 0.3*risk_max + 0.2*outage_norm; deterministic rule-based ranking, not an optimisation model",
+ "stream": {
+  "accepted": 5184,
+  "aggregate_keys": 216,
+  "duplicates": 171,
+  "planted": {
+   "base_events": 5184,
+   "duplicate_deliveries": 171,
+   "late_events": 25
+  },
+  "received": 5355,
+  "restatements": 25,
+  "watermark": "2026-11-30T05:00:00+00:00"
+ },
+ "title": "SPO analytics report pack (synthetic data)",
+ "weights": {
+  "growth": 0.5,
+  "outage": 0.2,
+  "risk": 0.3
+ }
+}

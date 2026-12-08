@@ -1,0 +1,41 @@
+{
+ "dataset_sha256": {
+  "inspections": "0008e0e838344d0977250af28a55b663e01e513bfac00d7c61374c1dd2951311",
+  "load": "bc27aab1737c06b4a993df14478967398e14bd29ca19ab68cf96ecb98643cc36"
+ },
+ "forecast": {
+  "baselines": {
+   "naive": {
+    "mape": 0.047767,
+    "n_holdout": 3888,
+    "rmse": 97.695856
+   },
+   "seasonal_naive": {
+    "mape": 0.036236,
+    "n_holdout": 3888,
+    "rmse": 75.979819
+   }
+  },
+  "candidate": "ridge",
+  "metrics": {
+   "mape": 0.02841,
+   "n_holdout": 3888,
+   "rmse": 59.618817
+  }
+ },
+ "risk": {
+  "baselines": {
+   "age_only_baseline": {
+    "n_holdout": 576,
+    "prevalence_holdout": 0.175347,
+    "roc_auc": 0.784596
+   }
+  },
+  "candidate": "logistic",
+  "metrics": {
+   "n_holdout": 576,
+   "prevalence_holdout": 0.175347,
+   "roc_auc": 0.818093
+  }
+ }
+}
